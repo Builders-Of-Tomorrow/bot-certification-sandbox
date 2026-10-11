@@ -79,7 +79,7 @@ export default function Approvals() {
                     <h3 className="font-heading text-base font-semibold tracking-tight [overflow-wrap:anywhere]">{a.title}</h3>
                     <p className="mt-0.5 text-xs text-muted-foreground">{executableTask ? "Executable task approval" : "Mission approval"}{a.agent ? ` · ${a.agent}` : ""}</p>
                   </div>
-                  <StatusBadge tone={toneForStatus(a.risk_level)} className="max-w-full shrink-0">{a.risk_level} risk</StatusBadge>
+                  <StatusBadge tone={toneForStatus(a.risk_level)} className="max-w-[40%] shrink-0 [overflow-wrap:anywhere]">{a.risk_level} risk</StatusBadge>
                 </div>
 
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
