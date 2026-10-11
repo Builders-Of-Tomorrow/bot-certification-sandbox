@@ -1,6 +1,12 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.51';
 import { validateCallTimes, ensureCalendarEvent } from '../../shared/callScheduling.js';
+// Clone-only certification quarantine. Request fields cannot enable external writes.
+const QUARANTINE_EXTERNAL_WRITES = true;
+
 export default async function(req) {
+  if (QUARANTINE_EXTERNAL_WRITES) {
+    return Response.json({ error: "External actions are disabled in the certification sandbox.", code: "SANDBOX_EXTERNAL_ACTION_BLOCKED" }, { status: 423 });
+  }
   if (req.method !== 'POST') return Response.json({ error: 'Method not allowed.' }, { status: 405 });
   const client = createClientFromRequest(req);
   let task;
