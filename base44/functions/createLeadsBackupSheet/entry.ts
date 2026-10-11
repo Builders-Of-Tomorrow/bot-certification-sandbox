@@ -8,7 +8,13 @@ import {
 
 // Creates a fresh, empty backup spreadsheet with a header row on a "Leads"
 // sheet. Admin-only. Returns the spreadsheet id, shareable URL, and title.
+// Clone-only certification quarantine. Request fields cannot enable external writes.
+const QUARANTINE_EXTERNAL_WRITES = true;
+
 export default async function(req) {
+  if (QUARANTINE_EXTERNAL_WRITES) {
+    return Response.json({ error: "External actions are disabled in the certification sandbox.", code: "SANDBOX_EXTERNAL_ACTION_BLOCKED" }, { status: 423 });
+  }
   try {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
