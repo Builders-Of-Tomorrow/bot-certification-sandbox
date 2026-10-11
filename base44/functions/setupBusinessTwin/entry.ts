@@ -14,6 +14,13 @@ const TRUST_SEEDS = [
   { capability: 'refunds', display_name: 'Refunds', trust_score: 20, trust_ceiling: 20, autonomy_level: 'observe' },
 ];
 
+function verifyConfigurationProfile(configuration, profile) {
+  if (!configuration?.owner_user_id || profile?.created_by_id !== configuration.owner_user_id || profile?.client_configuration_id !== configuration.id) {
+    const error = Object.assign(new Error('Business Twin owner or configuration link mismatch.'), { status: 403 });
+    throw error;
+  }
+}
+
 export default async function(req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
@@ -36,7 +43,11 @@ export default async function(req: Request): Promise<Response> {
     let reused = false;
 
     if (configurationId) {
-      configuration = await base44.entities.ClientConfiguration.get(configurationId).catch(() => null);
+      try {
+        configuration = await base44.entities.ClientConfiguration.get(configurationId);
+      } catch (e) {
+        return Response.json({ error: 'Client configuration could not be verified.' }, { status: (e?.status || e?.response?.status) === 404 ? 404 : 503 });
+      }
       if (!configuration) return Response.json({ error: 'Client configuration not found.' }, { status: 404 });
       // Never trust a configuration read alone to prove ownership. A future
       // permissive RLS change must not let one client create or reuse another
@@ -51,12 +62,12 @@ export default async function(req: Request): Promise<Response> {
         } catch (e) {
           const status = e?.status || e?.response?.status;
           if (status === 404) {
-            profile = null;
+            return Response.json({ error: 'Linked Business Twin not found or not authorized.' }, { status: 404 });
           } else {
             return Response.json({ error: 'Temporary error, please retry' }, { status: 503 });
           }
         }
-        if (profile) assertOwner(user, profile, 'BusinessProfile');
+        if (profile) { assertOwner(user, profile, 'BusinessProfile'); verifyConfigurationProfile(configuration, profile); }
         reused = !!profile;
       }
     }
@@ -87,11 +98,17 @@ export default async function(req: Request): Promise<Response> {
           });
           profile = existing[0];
           assertOwner(user, profile, 'BusinessProfile');
+          verifyConfigurationProfile(configuration, profile);
           reused = true;
         }
       }
 
       if (!profile) {
+        // BusinessProfile ownership uses its built-in creator. Do not create
+        // an admin-owned profile on behalf of a different configuration owner.
+        if (configuration.owner_user_id !== user.id) {
+          return Response.json({ error: 'The client owner must create the initial Business Twin.' }, { status: 409 });
+        }
         profile = await base44.entities.BusinessProfile.create({
           business_name: businessName.slice(0, 200),
           industry: String(body.industry || '').slice(0, 200),
@@ -130,6 +147,7 @@ export default async function(req: Request): Promise<Response> {
               // A corrupt or cross-tenant link may not be adopted via an
               // elevated read/delete path, even during concurrent retries.
               assertOwner(user, winner, 'BusinessProfile');
+              verifyConfigurationProfile(configuration, winner);
               await base44.asServiceRole.entities.BusinessProfile.delete(profile.id);
               profile = winner;
             }
@@ -138,9 +156,10 @@ export default async function(req: Request): Promise<Response> {
       }
 
       if (configuration?.id) {
-        configuration = await base44.entities.ClientConfiguration.update(configuration.id, {
+        verifyConfigurationProfile(configuration, profile);
+        configuration = await base44.asServiceRole.entities.ClientConfiguration.update(configuration.id, {
           business_profile_id: profile.id,
-          setup_status: 'configuring',
+          setup_status: ['ready_for_review', 'complete'].includes(configuration.setup_status) ? configuration.setup_status : 'configuring',
         });
       }
     }
@@ -149,6 +168,7 @@ export default async function(req: Request): Promise<Response> {
     // A user must not be able to modify someone else's workspace through
     // setup, even if data permissions accidentally expose a foreign record.
     assertOwner(user, profile, 'BusinessProfile');
+    verifyConfigurationProfile(configuration, profile);
 
     // Configuration-based setup is retry-safe: create only missing Trust Profiles.
     let trustProfilesCreated = 0;
@@ -169,7 +189,7 @@ export default async function(req: Request): Promise<Response> {
       const seeded = missingSeeds.map((seed) => ({
         ...seed,
         business_profile_id: profile.id,
-        owner_user_id: user.id,
+        owner_user_id: configuration.owner_user_id,
         successful_actions: 0,
         failed_actions: 0,
         rollback_count: 0,
