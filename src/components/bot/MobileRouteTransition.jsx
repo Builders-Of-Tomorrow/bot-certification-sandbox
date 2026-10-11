@@ -49,7 +49,7 @@ export default function MobileRouteTransition() {
   };
 
   return (
-    <div className="relative w-full min-w-0 max-w-full">
+    <div className="bot-route-frame relative w-full min-w-0 max-w-full">
       <AnimatePresence mode="popLayout" initial={false} custom={isPush}>
         <motion.div
           className="w-full min-w-0 max-w-full"
