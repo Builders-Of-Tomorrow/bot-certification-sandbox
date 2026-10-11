@@ -14,7 +14,13 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
  * The email is the durable record of the request. An admin processes the
  * actual removal from the dashboard (Users -> Remove User).
  */
+// Clone-only certification quarantine. Request fields cannot enable external writes.
+const QUARANTINE_EXTERNAL_WRITES = true;
+
 export default async function(req: Request): Promise<Response> {
+  if (QUARANTINE_EXTERNAL_WRITES) {
+    return Response.json({ error: "External actions are disabled in the certification sandbox.", code: "SANDBOX_EXTERNAL_ACTION_BLOCKED" }, { status: 423 });
+  }
   try {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
