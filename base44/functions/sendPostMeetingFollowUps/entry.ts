@@ -14,7 +14,13 @@ const b64url = (str) => b64(str).replace(/\+/g, '-').replace(/\//g, '_').replace
 const encHeader = (str) => `=?UTF-8?B?${b64(str)}?=`;
 const norm = (s) => (s || '').trim().toLowerCase();
 
+// Clone-only certification quarantine. Request fields cannot enable external writes.
+const QUARANTINE_EXTERNAL_WRITES = true;
+
 export default async function(req) {
+  if (QUARANTINE_EXTERNAL_WRITES) {
+    return Response.json({ error: "External actions are disabled in the certification sandbox.", code: "SANDBOX_EXTERNAL_ACTION_BLOCKED" }, { status: 423 });
+  }
   try {
     const base44 = createClientFromRequest(req);
 
