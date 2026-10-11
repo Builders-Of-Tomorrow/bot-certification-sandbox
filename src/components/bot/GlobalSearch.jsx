@@ -1,10 +1,8 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, X } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
+import ResponsiveHeaderPanel from "@/components/bot/ResponsiveHeaderPanel";
 import { useAuth } from "@/lib/AuthContext";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { searchPages } from "@/lib/pageSearchIndex";
 import { cn } from "@/lib/utils";
 
@@ -23,7 +21,6 @@ import { cn } from "@/lib/utils";
  */
 export default function GlobalSearch() {
   const { user } = useAuth();
-  const isMobile = useIsMobile();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -128,14 +125,14 @@ export default function GlobalSearch() {
         placeholder="Search pages…"
         aria-label="Search pages"
         aria-autocomplete="list"
-        className="w-full rounded-md border border-border bg-transparent pl-9 pr-9 h-11 text-base md:text-sm outline-none focus:ring-1 focus:ring-gold"
+        className="w-full rounded-md border border-border bg-transparent pl-9 pr-12 h-11 text-base md:text-sm outline-none focus:ring-1 focus:ring-gold"
       />
       {query && (
         <button
           type="button"
           onClick={() => setQuery("")}
           aria-label="Clear search"
-          className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+          className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
         >
           <X className="h-4 w-4" />
         </button>
@@ -147,9 +144,8 @@ export default function GlobalSearch() {
   const trigger = (
     <button
       type="button"
-      onClick={() => setOpen(true)}
       aria-label="Search pages"
-      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground lg:h-9 lg:w-52 lg:justify-start lg:gap-2 lg:px-3"
+      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground lg:w-52 lg:justify-start lg:gap-2 lg:px-3"
     >
       <Search className="h-5 w-5 lg:h-4 lg:w-4" aria-hidden="true" />
       <span className="hidden flex-1 text-left text-sm lg:inline">Search pages…</span>
@@ -157,37 +153,11 @@ export default function GlobalSearch() {
     </button>
   );
 
-  if (isMobile) {
-    return (
-      <>
-        {trigger}
-        <Drawer open={open} onOpenChange={setOpen}>
-          <DrawerContent className="max-h-[82dvh]">
-            <DrawerHeader className="pb-2">
-              <DrawerTitle>Search pages</DrawerTitle>
-            </DrawerHeader>
-            <div className="px-4 pb-2">{inputEl}</div>
-            <div className="bot-scrollbar max-h-[60dvh] overflow-y-auto px-2 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-              {renderResults()}
-            </div>
-          </DrawerContent>
-        </Drawer>
-      </>
-    );
-  }
-
   return (
-    <>
-      {trigger}
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-lg gap-0 overflow-hidden p-0">
-          <DialogHeader className="sr-only">
-            <DialogTitle>Search pages</DialogTitle>
-          </DialogHeader>
-          <div className="border-b border-border p-3 pr-12">{inputEl}</div>
-          <div className="bot-scrollbar max-h-[55vh] overflow-y-auto p-2">{renderResults()}</div>
-        </DialogContent>
-      </Dialog>
-    </>
+    <ResponsiveHeaderPanel open={open} onOpenChange={setOpen} trigger={trigger}
+      title="Search pages" desktopDialog>
+      <div className="border-b border-border p-3">{inputEl}</div>
+      <div className="p-2">{renderResults()}</div>
+    </ResponsiveHeaderPanel>
   );
 }
