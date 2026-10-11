@@ -57,6 +57,7 @@ function createMock(db, actor) {
           return clone(records.slice(0,limit));
         },
         create: async (fields) => {
+          if (name === "ClientConfiguration" && !service && actor?.role !== "admin") throw new Error("server-mediated configuration writes required");
           if (!actor) throw Object.assign(new Error("Unauthorized"), { status: 401 });
           if (name === "Mission" && db.options.failMissionOnce) {
             db.options.failMissionOnce = false;
@@ -74,6 +75,7 @@ function createMock(db, actor) {
           return clone(row);
         },
         update: async (id, fields) => {
+          if (name === "ClientConfiguration" && !service && actor?.role !== "admin") throw new Error("server-mediated configuration writes required");
           const row = rows.find((r) => r.id === id && visible(r));
           if (!row) throw Object.assign(new Error("not found or denied"), { status: 404 });
           Object.assign(row, clone(fields));
@@ -178,6 +180,7 @@ test("configuration save uses a stable key to avoid duplicates and retains a lin
   assert.equal(next.status, 200);
   assert.equal(first.data.configuration.id, next.data.configuration.id);
   assert.equal(db.rows.ClientConfiguration.length, 1);
+  db.rows.BusinessProfile.push({ id: "profile-one", created_by_id: CLIENT.id, client_configuration_id: first.data.configuration.id });
   db.rows.ClientConfiguration[0].business_profile_id = "profile-one";
   const retried = await call(db, "saveClientConfiguration", input);
   assert.equal(retried.data.configuration.business_profile_id, "profile-one");
@@ -303,3 +306,74 @@ test("foreign configuration access is denied with mocked RLS (read-hidden) and w
     assert.equal(db.rows.ClientConfiguration[0].owner_user_id, OTHER.id);
   }
 });
+
+test("proposal: direct client configuration writes require service role; owners can still complete setup", async()=>{
+ const db=store();
+ await assert.rejects(createMock(db,CLIENT).entities.ClientConfiguration.create({owner_user_id:CLIENT.id,business_name:"bypass"}),/server-mediated/);
+ const first=await call(db,"saveClientConfiguration",input);
+ assert.equal(first.status,200,JSON.stringify(first.data));
+ assert.equal(db.writes.find(w=>w.name==="ClientConfiguration"&&w.op==="create").service,true);
+ const twin=await call(db,"setupBusinessTwin",{client_configuration_id:first.data.configuration.id,business_name:input.business_name});
+ assert.equal(twin.status,200,JSON.stringify(twin.data));
+ const ready=await call(db,"saveClientConfiguration",{...input,configuration_id:first.data.configuration.id,business_profile_id:twin.data.profile.id,setup_status:"ready_for_review",onboarding_step:7});
+ assert.equal(ready.status,200,JSON.stringify(ready.data));
+ assert.equal(ready.data.configuration.setup_status,"ready_for_review");
+});
+test("proposal: explicit foreign or missing configuration never creates a replacement",async()=>{
+ for(const id of ["foreign","missing"]){
+ const db=store();db.rows.ClientConfiguration.push({id:"foreign",owner_user_id:OTHER.id,business_name:"Other"});
+ const r=await call(db,"saveClientConfiguration",{...input,configuration_id:id});
+ assert.equal(r.status,404);assert.equal(db.writes.length,0);
+ }
+});
+test("proposal: unverified completion, launch and template claims have no writes",async()=>{
+ for(const fields of [{setup_status:"complete"},{launch_status:"launched"},{template_id:"forged"},{setup_status:"ready_for_review"},{onboarding_step:99}]){
+ const db=store();const r=await call(db,"saveClientConfiguration",{...input,...fields});
+ assert.ok([400,403,409].includes(r.status),JSON.stringify(r));assert.equal(db.writes.length,0);
+ }
+});
+test("proposal: admin cannot cross-link different owners or unbound profiles",async()=>{
+ for(const creator of [OTHER.id,CLIENT.id]){
+ const db=store(); const c=await call(db,"saveClientConfiguration",input);
+ db.rows.BusinessProfile.push({id:"bad",created_by_id:creator,client_configuration_id:creator===CLIENT.id?"":c.data.configuration.id});
+ const before=db.writes.length;
+ const r=await call(db,"saveClientConfiguration",{...input,configuration_id:c.data.configuration.id,business_profile_id:"bad"},{id:"admin",role:"admin"});
+ assert.equal(r.status,403);assert.equal(db.writes.length,before);
+ }
+});
+test("proposal: setup rejects mismatched same-owner links before child writes",async()=>{
+ const db=store();const c=await call(db,"saveClientConfiguration",input);
+ db.rows.BusinessProfile.push({id:"bad",created_by_id:CLIENT.id,client_configuration_id:"different"});
+ db.rows.ClientConfiguration[0].business_profile_id="bad";const before=db.writes.length;
+ const r=await call(db,"setupBusinessTwin",{client_configuration_id:c.data.configuration.id,business_name:input.business_name});
+ assert.equal(r.status,403);assert.equal(db.writes.length,before);
+});
+test("proposal: admin-assisted recovery preserves the client owner of missing trust seeds",async()=>{
+ const db=store();const c=await call(db,"saveClientConfiguration",input,OTHER);
+ db.rows.BusinessProfile.push({id:"owned",created_by_id:OTHER.id,client_configuration_id:c.data.configuration.id});
+ db.rows.ClientConfiguration[0].business_profile_id="owned";
+ const r=await call(db,"setupBusinessTwin",{client_configuration_id:c.data.configuration.id,business_name:input.business_name},{id:"admin",role:"admin"});
+ assert.equal(r.status,200,JSON.stringify(r.data));
+ assert.ok(db.rows.TrustProfile.every(t=>t.owner_user_id===OTHER.id));
+});
+test("proposal: admin cannot accidentally create an admin-owned Twin for another client",async()=>{
+ const db=store();const c=await call(db,"saveClientConfiguration",input,OTHER);const before=db.writes.length;
+ const r=await call(db,"setupBusinessTwin",{client_configuration_id:c.data.configuration.id,business_name:input.business_name},{id:"admin",role:"admin"});
+ assert.equal(r.status,409);assert.equal(db.writes.length,before);
+});
+test("proposal: a missing linked profile blocks replacement and child writes",async()=>{
+ const db=store();const c=await call(db,"saveClientConfiguration",input);db.rows.ClientConfiguration[0].business_profile_id="missing";
+ const before=db.writes.length;
+ const r=await call(db,"setupBusinessTwin",{client_configuration_id:c.data.configuration.id,business_name:input.business_name});
+ assert.equal(r.status,404);assert.equal(db.writes.length,before);
+});
+test("proposal: retry does not downgrade ready status or fabricate template provenance",async()=>{
+ const db=store();const c=await call(db,"saveClientConfiguration",{...input,created_from_template:true});
+ assert.equal(c.data.configuration.created_from_template,false);
+ const t=await call(db,"setupBusinessTwin",{client_configuration_id:c.data.configuration.id,business_name:input.business_name});
+ const ready=await call(db,"saveClientConfiguration",{...input,configuration_id:c.data.configuration.id,business_profile_id:t.data.profile.id,setup_status:"ready_for_review",onboarding_step:7});
+ assert.equal(ready.status,200);
+ const retry=await call(db,"saveClientConfiguration",{...input,configuration_id:c.data.configuration.id,setup_status:"configuring"});
+ assert.equal(retry.status,200);assert.equal(retry.data.configuration.setup_status,"ready_for_review");assert.equal(retry.data.configuration.onboarding_step,7);
+});
+
