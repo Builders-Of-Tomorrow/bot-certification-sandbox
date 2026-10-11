@@ -1,10 +1,9 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { useClient } from "@/lib/ClientContext";
-import { useIsMobile } from "@/hooks/use-mobile";
+import ResponsiveHeaderPanel from "@/components/bot/ResponsiveHeaderPanel";
 import { ShieldAlert, ArrowRight } from "lucide-react";
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { cn } from "@/lib/utils";
 
 export default function SafetyDrawer() {
@@ -12,8 +11,6 @@ export default function SafetyDrawer() {
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const [counts, setCounts] = useState({ approvals: 0, failedTasks: 0, rollbacks: 0 });
-  const ref = useRef(null);
-  const isMobile = useIsMobile();
 
   useEffect(() => {
     if (!selectedProfileId) return;
@@ -38,25 +35,18 @@ export default function SafetyDrawer() {
     return () => { active = false; };
   }, [selectedProfileId, location.pathname, open]);
 
-  useEffect(() => {
-    if (isMobile) return; // Drawer handles its own dismiss
-    const onClick = (e) => {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
-    };
-    document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
-  }, [isMobile]);
+
 
   const total = counts.approvals + counts.failedTasks + counts.rollbacks;
 
   const trigger = (
     <button
-      onClick={() => setOpen((o) => !o)}
-      className="relative inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-md border border-border px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+      type="button"
+      className="bot-header-action relative inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-md border border-border px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
       aria-label="Action Center"
     >
       <ShieldAlert className="h-4 w-4" />
-      <span className="hidden sm:inline">Action Center</span>
+      <span className="bot-header-control-label">Action Center</span>
       {total > 0 && (
         <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-alert px-1 text-[10px] font-bold text-alert-foreground">
           {total}
@@ -85,49 +75,19 @@ export default function SafetyDrawer() {
     </div>
   );
 
-  if (isMobile) {
-    return (
-      <>
-        {trigger}
-        <Drawer open={open} onOpenChange={setOpen}>
-          <DrawerContent className="max-h-[82dvh]">
-            <DrawerHeader className="pb-2">
-              <DrawerTitle>Action Center</DrawerTitle>
-            </DrawerHeader>
-            <div className="bot-scrollbar max-h-[70dvh] overflow-y-auto px-2 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-              <div className="px-2 py-1">
-                <p className="text-[11px] text-muted-foreground">Permanent safety layer — always reachable.</p>
-              </div>
-              {rows}
-              {footer}
-            </div>
-          </DrawerContent>
-        </Drawer>
-      </>
-    );
-  }
-
   return (
-    <div className="relative" ref={ref}>
-      {trigger}
-      {open && (
-        <div className="absolute right-0 top-12 z-50 w-80 max-w-[calc(100vw-2rem)] bot-card overflow-hidden">
-          <div className="border-b border-border px-4 py-3">
-            <p className="font-display text-sm font-semibold">Action Center</p>
-            <p className="text-[11px] text-muted-foreground">Permanent safety layer — always reachable.</p>
-          </div>
-          {rows}
-          {footer}
-        </div>
-      )}
-    </div>
+    <ResponsiveHeaderPanel open={open} onOpenChange={setOpen} trigger={trigger}
+      title="Action Center" description="Permanent safety layer — always reachable.">
+      {rows}
+      {footer}
+    </ResponsiveHeaderPanel>
   );
 }
 
 function SafetyRow({ label, count, onClose }) {
   return (
-    <Link to="/safety" onClick={onClose} className="flex min-h-[44px] items-center justify-between px-4 py-3 text-left hover:bg-white/5">
-      <span className="text-xs text-muted-foreground">{label}</span>
+    <Link to="/safety" onClick={onClose} className="flex min-h-[44px] min-w-0 items-center justify-between gap-3 px-4 py-3 text-left hover:bg-white/5">
+      <span className="min-w-0 text-xs text-muted-foreground [overflow-wrap:anywhere]">{label}</span>
       <span className={cn("text-sm font-semibold", count > 0 ? "text-alert" : "text-foreground")}>{count}</span>
     </Link>
   );
