@@ -48,7 +48,7 @@ function Shell() {
   // Sales Closers wait for the redirect to /sales; never render the admin shell.
   if (isSalesCloser(user) && location.pathname !== SALES_WORKSPACE_ROUTE) {
     return (
-      <div className="flex h-screen items-center justify-center">
+      <div className="flex h-[100dvh] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-gold" />
       </div>
     );
@@ -56,14 +56,14 @@ function Shell() {
 
   if (status === "loading") {
     return (
-      <div className="flex h-screen items-center justify-center">
+      <div className="flex h-[100dvh] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-gold" />
       </div>
     );
   }
   if (status === "error") {
     return (
-      <div className="flex h-screen flex-col items-center justify-center gap-2 text-center">
+      <div className="flex h-[100dvh] flex-col items-center justify-center gap-2 text-center">
         <p className="text-sm text-alert">Could not load your workspaces.</p>
         <p className="text-xs text-muted-foreground">Check your connection and reload.</p>
       </div>
@@ -71,7 +71,7 @@ function Shell() {
   }
   if (status === "no-clients") {
     return (
-      <div className="flex min-h-screen items-center justify-center px-6">
+      <div className="flex min-h-[100dvh] items-center justify-center px-6">
         <div className="bot-card max-w-md p-8 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-md bg-gold/10 text-gold">
             <Building2 className="h-6 w-6" />
@@ -92,7 +92,7 @@ function Shell() {
   }
   if (status === "select") {
     return (
-      <div className="flex min-h-screen items-center justify-center px-6">
+      <div className="flex min-h-[100dvh] items-center justify-center px-6">
         <div className="bot-card max-w-md w-full p-8">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-md bg-alert/10 text-alert">
             <ShieldAlert className="h-6 w-6" />
@@ -132,7 +132,7 @@ function Shell() {
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <TopBar paused={paused} onTogglePause={togglePause} />
         <PausedBanner paused={paused} />
-        <main id="main-content" className="bot-scrollbar w-full min-w-0 max-w-full min-h-0 flex-1 touch-auto overflow-x-hidden overflow-y-auto overscroll-contain will-change-scroll px-4 py-6 pb-[calc(var(--bot-nav-height)+env(safe-area-inset-bottom)+20px)] sm:px-6 lg:px-8 lg:pb-6">
+        <main id="main-content" className="bot-main-scroll bot-scrollbar w-full min-w-0 max-w-full min-h-0 flex-1 touch-auto overflow-x-hidden overflow-y-auto overscroll-contain will-change-scroll px-4 py-6 pb-[calc(var(--bot-nav-measured-height,var(--bot-nav-height))+env(safe-area-inset-bottom)+20px)] sm:px-6 lg:px-8 lg:pb-6">
           <div className="mx-auto w-full min-w-0 max-w-[1560px]">
             <WebsiteRequestNotice />
             {/* Keyed by client so switching clears all client-specific state */}
