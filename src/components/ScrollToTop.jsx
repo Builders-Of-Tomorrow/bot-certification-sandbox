@@ -42,6 +42,7 @@ export default function ScrollToTop() {
       resizeObserver?.disconnect();
       mutationObserver?.disconnect();
     };
+    const cancelRestoration = () => { stopRestoring(); save(); };
     const restore = () => {
       if (!restoring || !saved) return;
       const main = getMain();
@@ -71,21 +72,23 @@ export default function ScrollToTop() {
     // Back restoration stops as soon as the user chooses a new position.
     window.addEventListener("scroll", save, { passive: true });
     document.addEventListener("scroll", save, true);
-    document.addEventListener("touchstart", stopRestoring, { passive: true });
-    document.addEventListener("wheel", stopRestoring, { passive: true });
-    document.addEventListener("pointerdown", stopRestoring, { passive: true });
+    document.addEventListener("touchstart", cancelRestoration, { passive: true });
+    document.addEventListener("wheel", cancelRestoration, { passive: true });
+    document.addEventListener("pointerdown", cancelRestoration, { passive: true });
+    document.addEventListener("keydown", cancelRestoration);
     const frame = requestAnimationFrame(() => {
       if (saved) restore();
       else if (location.hash) document.getElementById(getHashId(location.hash))?.scrollIntoView({ block: "start" });
     });
     return () => {
       stopRestoring();
-      save();
+      if (!positions.current.has(key)) save();
       window.removeEventListener("scroll", save);
       document.removeEventListener("scroll", save, true);
-      document.removeEventListener("touchstart", stopRestoring);
-      document.removeEventListener("wheel", stopRestoring);
-      document.removeEventListener("pointerdown", stopRestoring);
+      document.removeEventListener("touchstart", cancelRestoration);
+      document.removeEventListener("wheel", cancelRestoration);
+      document.removeEventListener("pointerdown", cancelRestoration);
+      document.removeEventListener("keydown", cancelRestoration);
       cancelAnimationFrame(frame);
     };
   }, [location.key, location.pathname, location.hash, navigationType]);
