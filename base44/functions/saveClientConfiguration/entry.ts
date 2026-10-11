@@ -100,7 +100,7 @@ export default async function(req: Request): Promise<Response> {
       } catch (e) {
         const status = e?.status || e?.response?.status;
         if (status === 404) {
-          configuration = null; // not found — safe to create
+          return Response.json({ error: 'Configuration not found or not authorized.' }, { status: 404 });
         } else {
           return Response.json({ error: 'Could not verify existing configuration.' }, { status: 502 });
         }
@@ -121,7 +121,12 @@ export default async function(req: Request): Promise<Response> {
           'created_date',
           1
         );
-        if (matches?.length) configuration = matches[0];
+        if (matches?.length) {
+          configuration = matches[0];
+          if (configuration.owner_user_id !== user.id || configuration.wizard_idempotency_key !== idempotencyKey) {
+            return Response.json({ error: 'Configuration ownership or retry key mismatch.' }, { status: 403 });
+          }
+        }
       } catch (e) {
         return Response.json({ error: 'Temporary error, please retry' }, { status: 503 });
       }
@@ -151,12 +156,54 @@ export default async function(req: Request): Promise<Response> {
 
     // Saving an existing configuration must not silently transfer its owner
     // to the account making an administrative change.
-    if (configuration?.owner_user_id) payload.owner_user_id = configuration.owner_user_id;
+    if (configuration && !configuration.owner_user_id) {
+      return Response.json({ error: 'Configuration owner could not be verified.' }, { status: 409 });
+    }
+    if (configuration) payload.owner_user_id = configuration.owner_user_id;
+
+    // Entity writes are now server-mediated. Validate every protected value
+    // before using service role; submitted ownership is never authoritative.
+    const statuses = ['draft', 'configuring', 'ready_for_review', 'complete'];
+    const launchStatuses = ['not_started', 'testing', 'blocked', 'ready', 'launched'];
+    const priorStatus = configuration?.setup_status || 'draft';
+    const requestedStatus = body.setup_status === undefined ? (configuration?.setup_status || 'configuring') : String(body.setup_status);
+    if (!statuses.includes(priorStatus) || !statuses.includes(requestedStatus)) {
+      return Response.json({ error: 'Invalid setup status.' }, { status: 400 });
+    }
+    const requestedLaunch = body.launch_status === undefined ? (configuration?.launch_status || 'not_started') : String(body.launch_status);
+    if (!launchStatuses.includes(requestedLaunch)) return Response.json({ error: 'Invalid launch status.' }, { status: 400 });
+    const requestedStep = body.onboarding_step === undefined ? (configuration?.onboarding_step || 1) : Number(body.onboarding_step);
+    if (!Number.isInteger(requestedStep) || requestedStep < 1 || requestedStep > 7) {
+      return Response.json({ error: 'Invalid onboarding step.' }, { status: 400 });
+    }
+    if (user.role !== 'admin') {
+      if (requestedLaunch !== (configuration?.launch_status || 'not_started')) {
+        return Response.json({ error: 'Launch state is administrator-controlled.' }, { status: 403 });
+      }
+      if (requestedStatus === 'complete' && priorStatus !== 'complete') {
+        return Response.json({ error: 'Final completion requires administrator review.' }, { status: 403 });
+      }
+      for (const key of ['template_id', 'template_version', 'template_content_hash']) {
+        if (body[key] !== undefined && String(body[key]) !== String(configuration?.[key] || '')) {
+          return Response.json({ error: 'Template provenance is administrator-controlled.' }, { status: 403 });
+        }
+        payload[key] = configuration?.[key] || '';
+      }
+      // The ordinary wizard's default template flag/version are not evidence
+      // that an approved template was used. Preserve verified stored values.
+      payload.created_from_template = configuration?.created_from_template === true;
+      payload.configuration_version = configuration?.configuration_version || '1.1';
+      payload.setup_status = statuses.indexOf(requestedStatus) < statuses.indexOf(priorStatus) ? priorStatus : requestedStatus;
+    } else {
+      payload.setup_status = requestedStatus;
+    }
+    payload.launch_status = requestedLaunch;
+    payload.onboarding_step = ['ready_for_review', 'complete'].includes(payload.setup_status) ? 7 : requestedStep;
 
     // A caller-controlled Business Twin ID is NOT evidence of access. Always
     // read as the logged-in user and verify ownership before linking it to a
     // configuration, even if a future RLS change exposes a foreign profile.
-    const requestedProfileId = String(body.business_profile_id || '').trim();
+    const requestedProfileId = String(body.business_profile_id || configuration?.business_profile_id || '').trim();
     if (requestedProfileId) {
       if (!configuration) {
         return Response.json({ error: 'Save the client configuration before linking a Business Twin.' }, { status: 409 });
@@ -169,13 +216,15 @@ export default async function(req: Request): Promise<Response> {
         return Response.json({ error: 'Linked Business Twin could not be verified.' }, { status: status === 404 ? 404 : 503 });
       }
       assertOwner(user, linkedProfile, 'BusinessProfile');
-      if (linkedProfile.client_configuration_id && linkedProfile.client_configuration_id !== configuration.id) {
+      if (linkedProfile.created_by_id !== configuration.owner_user_id || linkedProfile.client_configuration_id !== configuration.id) {
         return Response.json({ error: 'Business Twin belongs to a different configuration.' }, { status: 403 });
       }
       if (configuration.business_profile_id && configuration.business_profile_id !== requestedProfileId) {
         return Response.json({ error: 'Configuration is already linked to another Business Twin.' }, { status: 409 });
       }
     }
+
+    if (requestedProfileId) payload.business_profile_id = requestedProfileId;
 
     // Preserve an existing business_profile_id when the caller (e.g. the
     // wizard's first save) does not send one, so a retry never unlinks an
@@ -185,11 +234,15 @@ export default async function(req: Request): Promise<Response> {
       payload.business_profile_id = configuration.business_profile_id;
     }
 
+    if (['ready_for_review', 'complete'].includes(payload.setup_status) && !requestedProfileId) {
+      return Response.json({ error: 'A verified Business Twin is required before review or completion.' }, { status: 409 });
+    }
+
     if (configuration) {
-      configuration = await base44.entities.ClientConfiguration.update(configuration.id, payload);
+      configuration = await base44.asServiceRole.entities.ClientConfiguration.update(configuration.id, payload);
     } else {
       if (idempotencyKey) payload.wizard_idempotency_key = idempotencyKey;
-      configuration = await base44.entities.ClientConfiguration.create(payload);
+      configuration = await base44.asServiceRole.entities.ClientConfiguration.create(payload);
       // Race guard: two simultaneous requests sharing the same idempotency key +
       // owner can both reach the create branch. After creating, re-query oldest
       // first; if ours is not the winner, delete ours (admin-only delete) and
