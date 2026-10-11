@@ -70,7 +70,7 @@ createRoot(document.getElementById("root")).render(
 const plugin = {name:"layout-fixture-only",setup(builder){
  builder.onResolve({filter:/base44Client|AuthContext|useControlCenterData/},()=>({path:"fixture-data",namespace:"fixture"}));
  builder.onLoad({filter:/.*/,namespace:"fixture"},()=>({contents:fixture,loader:"jsx",resolveDir:root}));
- builder.onResolve({filter:/^@\//},args=>({path:resolve(root,"src",args.path.slice(2))}));
+ builder.onResolve({filter:/^@\//},args=>builder.resolve(resolve(root,"src",args.path.slice(2)),{kind:args.kind,resolveDir:root}));
 }};
 const bundle = await build({stdin:{contents:entry,loader:"jsx",resolveDir:root},plugins:[plugin],bundle:true,write:false,minify:true,format:"iife",target:"es2022",define:{"import.meta.env.DEV":"true","import.meta.env.PROD":"false","import.meta.env.MODE":'"development"'}});
 const appCss = await postcss([tailwindcss(),autoprefixer]).process(await readFile("src/index.css","utf8"),{from:resolve(root,"src/index.css")});
