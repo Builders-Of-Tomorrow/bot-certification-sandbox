@@ -51,7 +51,7 @@
     --sidebar-accent-foreground: 0 0% 100%;
     --sidebar-border: 210 32% 20%;
     --sidebar-ring: 41 69% 66%;
-    --bot-nav-height: 45px;
+    --bot-nav-height: 60px;
     --bot-topbar-height: 4rem;
   }
 }
@@ -288,7 +288,7 @@
   }
   .bot-lead-sheet .ls-btn-primary:hover { background: #d4b55e; }
   .bot-lead-sheet .ls-sticky-actions {
-    bottom: calc(3.75rem + env(safe-area-inset-bottom));
+    bottom: calc(var(--bot-nav-measured-height, var(--bot-nav-height)) + env(safe-area-inset-bottom));
   }
   @media (min-width: 1024px) {
     .bot-lead-sheet .ls-sticky-actions { bottom: 0; }
@@ -769,7 +769,7 @@
 .cc-shell {
   --cc-gold: 230, 199, 106;
   --cc-bright-gold: 255, 215, 0;
-  min-height: calc(100vh - 7rem);
+  min-height: calc(100dvh - 7rem);
   perspective: 1800px;
   transform-style: preserve-3d;
 }
@@ -1343,13 +1343,13 @@
 
 @media (max-width: 640px) {
   .cc-shell {
-    min-height: calc(100vh - 8rem);
+    min-height: calc(100dvh - 8rem);
     perspective: none;
   }
 
   .cc-environment {
     top: 4rem;
-    bottom: calc(3.75rem + env(safe-area-inset-bottom));
+    bottom: calc(var(--bot-nav-measured-height, var(--bot-nav-height)) + env(safe-area-inset-bottom));
     contain: strict;
     transform: translateZ(0);
   }
@@ -1574,21 +1574,119 @@
   }
 }
 
-/* ---- Short landscape viewports (height ≤ 500px) ---- */
-/* Reduces header and nav height, hides nav labels, and keeps touch
-   targets accessible while preserving usable vertical space. */
+/* Shared app chrome: separate page, header, nav and portal layers. */
+:root {
+  --bot-layer-page: 0;
+  --bot-layer-header: 20;
+  --bot-layer-nav: 30;
+  --bot-layer-backdrop: 60;
+  --bot-layer-modal: 70;
+}
+.bot-topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--bot-layer-header);
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(44px, 1fr) max-content;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+  min-width: 0;
+  min-height: calc(var(--bot-topbar-height) + env(safe-area-inset-top));
+  padding: calc(6px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
+}
+.bot-workspace-group { display: flex; min-width: 0; align-items: center; gap: 8px; }
+.bot-workspace-trigger {
+  display: flex; align-items: center; gap: 6px;
+  min-width: 44px; min-height: 44px; width: 100%; max-width: 160px;
+  border: 1px solid hsl(var(--border)); border-radius: 6px;
+  background: hsl(var(--card)); padding: 6px 8px; text-align: left;
+}
+.bot-header-search { min-width: 0; }
+.bot-header-actions { display: flex; min-width: 0; align-items: center; gap: 6px; }
+.bot-header-actions > button, .bot-header-search button { flex-shrink: 0; min-width: 44px; min-height: 44px; }
+.bot-header-back { display: inline-flex; flex: 0 0 44px; height: 44px; align-items: center; justify-content: center; border: 1px solid hsl(var(--border)); border-radius: 6px; background: hsl(var(--card)); }
+.bot-header-pause { min-height: 44px; min-width: 44px; }
+.bot-paused-banner { display: flex; flex: 0 0 auto; min-width: 0; gap: 8px; align-items: center; padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); overflow-wrap: anywhere; }
+.bot-topbar button:focus-visible, .bot-tabbar :is(a, button):focus-visible,
+.bot-header-panel :is(a, button):focus-visible { outline: 2px solid hsl(var(--gold)); outline-offset: 2px; }
+
+.bot-tabbar {
+  z-index: var(--bot-layer-nav);
+  height: calc(var(--bot-nav-height) + env(safe-area-inset-bottom));
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+.bot-tabbar > :is(a, button) { min-width: 0; min-height: 44px; }
+.bot-main-scroll {
+  scroll-padding-top: 16px;
+  scroll-padding-bottom: calc(var(--bot-nav-measured-height, var(--bot-nav-height)) + env(safe-area-inset-bottom) + 20px);
+}
+.bot-route-frame { overflow-x: clip; }
+
+.bot-header-backdrop {
+  position: fixed;
+  z-index: var(--bot-layer-backdrop);
+  top: var(--bot-visible-top, 0px);
+  left: var(--bot-visible-left, 0px);
+  width: var(--bot-visible-width, 100vw);
+  height: min(100dvh, var(--bot-visible-height, 100dvh));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  padding: calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+  background: rgb(0 0 0 / 0.75);
+}
+.bot-header-panel {
+  z-index: var(--bot-layer-modal);
+  display: flex; flex-direction: column; min-width: 0; min-height: 0;
+  overflow: hidden; border: 1px solid hsl(var(--border)); border-radius: 12px;
+  background: hsl(var(--background)); color: hsl(var(--foreground));
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.55);
+  overflow-wrap: anywhere;
+}
+.bot-header-dialog { position: relative; width: 100%; max-width: var(--bot-panel-width, 420px); max-height: 100%; }
+.bot-header-popover {
+  width: var(--bot-panel-width, 320px);
+  max-width: calc(100vw - 24px);
+  max-height: min(calc(100dvh - 24px), var(--radix-popover-content-available-height));
+}
+.bot-header-panel-head { flex: 0 0 auto; min-width: 0; border-bottom: 1px solid hsl(var(--border)); padding: 8px 12px; }
+.bot-header-panel-heading { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; }
+.bot-header-panel-title { flex: 1; min-width: 0; font-family: var(--font-display); font-size: 14px; font-weight: 600; }
+.bot-header-panel-description { margin-top: 4px; color: hsl(var(--muted-foreground)); font-size: 11px; line-height: 1.5; }
+.bot-header-panel-body { flex: 1 1 auto; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.bot-overlay-close { display: inline-flex; flex-shrink: 0; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; gap: 4px; padding: 0 6px; border: 1px solid hsl(var(--border)); border-radius: 6px; font-size: 12px; }
+.bot-overlay-close:hover, .bot-workspace-trigger:hover, .bot-header-back:hover { background: hsl(var(--muted) / 0.4); }
+
+.bot-approvals .bot-card { min-width: 0; max-width: 100%; }
+.bot-approval-actions > button { min-height: 44px; height: auto; white-space: normal; overflow-wrap: anywhere; }
+.bot-approval-stats > * { min-width: 0; }
+
+@media (max-width: 1023px), (max-height: 500px) and (orientation: landscape) {
+  .bot-topbar { grid-template-columns: minmax(0, 1fr) 44px max-content; gap: 8px; }
+  .bot-header-reticle, .bot-header-control-label { display: none; }
+  .bot-header-actions { gap: 4px; }
+  .bot-header-actions > button { width: 44px; padding-left: 0; padding-right: 0; }
+  .bot-header-search > button { width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .bot-header-search > button > :is(span, kbd) { display: none; }
+}
+@media (max-width: 479px) {
+  .bot-topbar { grid-template-columns: 44px minmax(0, 1fr); gap: 4px 8px; padding-top: calc(4px + env(safe-area-inset-top)); padding-bottom: 4px; }
+  .bot-workspace-group { grid-column: 1 / -1; }
+  .bot-workspace-trigger { max-width: none; }
+  .bot-header-search { grid-column: 1; }
+  .bot-header-actions { grid-column: 2; justify-content: flex-end; }
+  .bot-approval-actions > button { flex: 1 0 100%; width: 100%; }
+}
+/* Short landscape retains 44px targets and uses one compact header row. */
 @media (max-height: 500px) and (orientation: landscape) {
-  :root {
-    --bot-nav-height: 36px;
-    --bot-topbar-height: 3rem;
-  }
-  .bot-tabbar a,
-  .bot-tabbar button {
-    min-height: 36px !important;
-    padding-top: 4px !important;
-    padding-bottom: 4px !important;
-  }
-  .bot-tabbar-label {
-    display: none !important;
-  }
+  :root { --bot-nav-height: 48px; --bot-topbar-height: 52px; }
+  .bot-topbar { padding-top: calc(4px + env(safe-area-inset-top)); padding-bottom: 4px; }
+  .bot-tabbar > :is(a, button) { min-height: 44px; padding-top: 2px; padding-bottom: 2px; }
+  .bot-tabbar-label { display: none; }
+  .bot-paused-banner { padding-top: 4px; padding-bottom: 4px; }
+  .bot-main-scroll { padding-top: 12px; }
 }
