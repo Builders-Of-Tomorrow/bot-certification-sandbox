@@ -59,7 +59,7 @@ const getAppParams = () => {
 	// localStorage/URL value (e.g. from a cloned source app) can never send the
 	// wrong app ID to the public-settings endpoint ("App not found"). A correctly
 	// injected VITE_BASE44_APP_ID always wins, keeping clones portable.
-	const PRODUCTION_APP_ID = "6aa32056f1351f25c4de0d2b";
+	const PRODUCTION_APP_ID = "6acba3f0176155e7cebeec91";
 	const authoritativeAppId = viteEnv.VITE_BASE44_APP_ID || PRODUCTION_APP_ID;
 	const resolvedAppId = getAppParamValue("app_id", { defaultValue: authoritativeAppId });
 	const appId = (resolvedAppId !== authoritativeAppId)
