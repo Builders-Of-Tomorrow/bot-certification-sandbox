@@ -1,0 +1,44 @@
+{
+  "name": "Pipeline Stage Alert",
+  "description": "Creates an in-app notification whenever a prospect's pipeline stage (Lead status) changes to a new step.",
+  "trigger": {
+    "config": {
+      "trigger_type": "entity",
+      "entity_name": "Lead",
+      "events": [
+        "update"
+      ]
+    },
+    "condition": "${ ((.trigger.changed_fields // []) | index(\"status\")) != null and .trigger.data.status != (.trigger.old_data.status // \"\") }"
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "pipeline_stage_alert",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "notify": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "notifyPipelineStageChange",
+            "args": {
+              "lead_id": "${ .trigger.entity_id }",
+              "business_name": "${ .trigger.data.business_name }",
+              "old_stage": "${ .trigger.old_data.status // \"\" }",
+              "new_stage": "${ .trigger.data.status }",
+              "owner_user_id": "${ .trigger.data.owner_user_id }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Create pipeline stage notification",
+            "description": "Alert the lead owner when the pipeline stage changes"
+          }
+        }
+      }
+    ]
+  }
+}

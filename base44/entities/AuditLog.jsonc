@@ -1,0 +1,112 @@
+{
+  "name": "AuditLog",
+  "type": "object",
+  "properties": {
+    "description": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "business_profile_id": {
+      "type": "string"
+    },
+    "mission_id": {
+      "type": "string"
+    },
+    "opportunity_id": {
+      "type": "string"
+    },
+    "proof_entry_id": {
+      "type": "string"
+    },
+    "memory_id": {
+      "type": "string"
+    },
+    "trust_profile_id": {
+      "type": "string"
+    },
+    "rollback_id": {
+      "type": "string"
+    },
+    "event_sequence": {
+      "type": "number"
+    },
+    "event_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "actor": {
+      "type": "string"
+    },
+    "task_id": {
+      "type": "string"
+    },
+    "action": {
+      "type": "string"
+    },
+    "tool": {
+      "type": "string"
+    },
+    "input_summary": {
+      "type": "string"
+    },
+    "decision": {
+      "type": "string"
+    },
+    "evidence": {
+      "type": "string"
+    },
+    "approval_id": {
+      "type": "string"
+    },
+    "cost": {
+      "type": "number"
+    },
+    "external_provider": {
+      "type": "string"
+    },
+    "external_id": {
+      "type": "string"
+    },
+    "result": {
+      "type": "string"
+    },
+    "error": {
+      "type": "string"
+    },
+    "rollback_info": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "action"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,469 @@
+{
+  "name": "BusinessProfile",
+  "type": "object",
+  "properties": {
+    "description": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "client_configuration_id": {
+      "type": "string",
+      "title": "Client Configuration ID"
+    },
+    "business_name": {
+      "type": "string",
+      "title": "Business Name"
+    },
+    "legal_name": {
+      "type": "string",
+      "title": "Legal Name"
+    },
+    "industry": {
+      "type": "string"
+    },
+    "business_type": {
+      "type": "string"
+    },
+    "service_area": {
+      "type": "string"
+    },
+    "locations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "operating_hours": {
+      "type": "string"
+    },
+    "website": {
+      "type": "string"
+    },
+    "social_channels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "contact_channels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "years_in_business": {
+      "type": "number"
+    },
+    "services": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "products": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "products_services": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "standard_price": {
+            "type": "number"
+          },
+          "price_range": {
+            "type": "string"
+          },
+          "estimated_margin": {
+            "type": "number"
+          },
+          "delivery_time": {
+            "type": "string"
+          },
+          "capacity": {
+            "type": "string"
+          },
+          "seasonality": {
+            "type": "string"
+          },
+          "upsell_opportunities": {
+            "type": "string"
+          },
+          "cross_sell_opportunities": {
+            "type": "string"
+          },
+          "target_customers": {
+            "type": "string"
+          },
+          "profitability_rating": {
+            "type": "string"
+          },
+          "strategic_importance": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ideal_customers": {
+      "type": "string"
+    },
+    "excluded_audiences": {
+      "type": "string"
+    },
+    "best_customers": {
+      "type": "string"
+    },
+    "common_problems": {
+      "type": "string"
+    },
+    "customer_objections": {
+      "type": "string"
+    },
+    "purchase_triggers": {
+      "type": "string"
+    },
+    "avg_customer_value": {
+      "type": "number"
+    },
+    "repeat_patterns": {
+      "type": "string"
+    },
+    "customer_ltv": {
+      "type": "number"
+    },
+    "lead_sources": {
+      "type": "string"
+    },
+    "cac": {
+      "type": "number"
+    },
+    "closing_rates": {
+      "type": "string"
+    },
+    "churn_indicators": {
+      "type": "string"
+    },
+    "satisfaction_indicators": {
+      "type": "string"
+    },
+    "customer_segments": {
+      "type": "string"
+    },
+    "competitors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "offers": {
+            "type": "string"
+          },
+          "pricing": {
+            "type": "string"
+          },
+          "reviews": {
+            "type": "string"
+          },
+          "strengths": {
+            "type": "string"
+          },
+          "weaknesses": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "market_conditions": {
+      "type": "string"
+    },
+    "industry_trends": {
+      "type": "string"
+    },
+    "search_trends": {
+      "type": "string"
+    },
+    "market_opportunities": {
+      "type": "string"
+    },
+    "service_gaps": {
+      "type": "string"
+    },
+    "goals": {
+      "type": "string"
+    },
+    "kpis": {
+      "type": "string"
+    },
+    "goals_list": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string"
+          },
+          "baseline": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "target_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "kpi": {
+            "type": "string"
+          },
+          "progress": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "brand_voice": {
+      "type": "string"
+    },
+    "tone": {
+      "type": "string"
+    },
+    "prohibited_language": {
+      "type": "string"
+    },
+    "preferred_messaging": {
+      "type": "string"
+    },
+    "value_proposition": {
+      "type": "string"
+    },
+    "differentiators": {
+      "type": "string"
+    },
+    "guarantees": {
+      "type": "string"
+    },
+    "brand_colors": {
+      "type": "string"
+    },
+    "core_offers": {
+      "type": "string"
+    },
+    "sales_positioning": {
+      "type": "string"
+    },
+    "brand": {
+      "type": "object",
+      "properties": {
+        "voice": {
+          "type": "string"
+        },
+        "tone": {
+          "type": "string"
+        },
+        "prohibited_language": {
+          "type": "string"
+        },
+        "value_proposition": {
+          "type": "string"
+        },
+        "differentiators": {
+          "type": "string"
+        },
+        "guarantees": {
+          "type": "string"
+        },
+        "logo_url": {
+          "type": "string"
+        },
+        "colors": {
+          "type": "string"
+        }
+      }
+    },
+    "automation_level": {
+      "type": "string",
+      "enum": [
+        "observe",
+        "recommend",
+        "guarded_autopilot",
+        "managed_autopilot"
+      ],
+      "default": "observe"
+    },
+    "automation_paused": {
+      "type": "boolean",
+      "default": false
+    },
+    "scan_running": {
+      "type": "boolean",
+      "default": false
+    },
+    "scan_started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "last_scan_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "budget_limits": {
+      "type": "object",
+      "properties": {
+        "max_marketing_budget": {
+          "type": "number"
+        },
+        "max_campaign_spend": {
+          "type": "number"
+        },
+        "max_discount": {
+          "type": "number"
+        },
+        "max_refund": {
+          "type": "number"
+        },
+        "max_price_change": {
+          "type": "number"
+        },
+        "approval_threshold": {
+          "type": "number"
+        },
+        "risk_tolerance": {
+          "type": "string"
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "properties": {
+        "max_marketing_budget": {
+          "type": "number"
+        },
+        "max_campaign_spend": {
+          "type": "number"
+        },
+        "max_discount": {
+          "type": "number"
+        },
+        "approval_threshold": {
+          "type": "number"
+        },
+        "max_refund": {
+          "type": "number"
+        },
+        "max_price_change": {
+          "type": "number"
+        },
+        "risk_tolerance": {
+          "type": "string"
+        }
+      }
+    },
+    "quiet_hours": {
+      "type": "string"
+    },
+    "excluded_actions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "prohibited_actions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "approval_required_actions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "risk_tolerance": {
+      "type": "string",
+      "enum": [
+        "conservative",
+        "moderate",
+        "aggressive"
+      ],
+      "default": "moderate"
+    },
+    "is_sample": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "business_name"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

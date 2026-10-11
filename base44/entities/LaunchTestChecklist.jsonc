@@ -1,0 +1,95 @@
+{
+  "name": "LaunchTestChecklist",
+  "type": "object",
+  "properties": {
+    "launch_id": {
+      "type": "string",
+      "title": "Linked Launch"
+    },
+    "business_profile_id": {
+      "type": "string",
+      "title": "Client Workspace"
+    },
+    "owner_user_id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "title": "Checklist Title"
+    },
+    "outcome_being_tested": {
+      "type": "string",
+      "title": "First Promised Outcome Being Tested"
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "expected_result": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "default": []
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "in_progress",
+        "passed",
+        "failed",
+        "not_completed"
+      ],
+      "default": "draft"
+    }
+  },
+  "required": [
+    "launch_id",
+    "business_profile_id",
+    "title"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

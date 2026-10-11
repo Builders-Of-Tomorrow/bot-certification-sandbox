@@ -1,0 +1,450 @@
+{
+  "name": "TrustProfile",
+  "type": "object",
+  "properties": {
+    "description": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "business_profile_id": {
+      "type": "string"
+    },
+    "owner_user_id": {
+      "type": "string"
+    },
+    "capability": {
+      "type": "string"
+    },
+    "display_name": {
+      "type": "string"
+    },
+    "trust_score": {
+      "type": "number",
+      "default": 0,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "trust_ceiling": {
+      "type": "number",
+      "default": 100,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "autonomy_level": {
+      "type": "string",
+      "enum": [
+        "observe",
+        "recommend",
+        "guarded_autopilot",
+        "managed_autopilot"
+      ],
+      "default": "observe",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "successful_actions": {
+      "type": "number",
+      "default": 0,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "failed_actions": {
+      "type": "number",
+      "default": 0,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "owner_approval_rate": {
+      "type": "number",
+      "default": 0,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "rollback_count": {
+      "type": "number",
+      "default": 0,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "rollback_rate": {
+      "type": "number",
+      "default": 0,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "owner_overrides": {
+      "type": "number",
+      "default": 0,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "estimate_accuracy": {
+      "type": "number",
+      "default": 100,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "cost_accuracy": {
+      "type": "number",
+      "default": 100,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "policy_compliance": {
+      "type": "number",
+      "default": 100,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "owner_feedback_score": {
+      "type": "number",
+      "default": 100,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "avg_confidence": {
+      "type": "number",
+      "default": 0,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "avg_business_value": {
+      "type": "number",
+      "default": 0,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "recent_performance": {
+      "type": "string"
+    },
+    "last_reviewed": {
+      "type": "string"
+    },
+    "last_change_explanation": {
+      "type": "string",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "trust_change_log": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "delta": {
+            "type": "number"
+          },
+          "score": {
+            "type": "number"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "actor": {
+            "type": "string"
+          },
+          "rollback": {
+            "type": "boolean"
+          },
+          "proof_entry_id": {
+            "type": "string",
+            "title": "ProofEntry that caused this trust change"
+          },
+          "mission_id": {
+            "type": "string"
+          },
+          "agent": {
+            "type": "string"
+          },
+          "verification_tier": {
+            "type": "string",
+            "title": "Verification tier that triggered this change"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "evidence_source": {
+            "type": "string"
+          },
+          "trust_before": {
+            "type": "number"
+          },
+          "trust_after": {
+            "type": "number"
+          }
+        }
+      },
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "allowed_spend": {
+      "type": "number",
+      "default": 0,
+      "title": "Per-task cost limit",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "max_risk_score": {
+      "type": "number",
+      "default": 0,
+      "title": "Per-task risk limit (0-100)",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "allowed_actions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "prohibited_actions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "downgrade_reason": {
+      "type": "string",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "autonomy_recommendation": {
+      "type": "object",
+      "title": "Earned Autonomy recommendation \u2014 calculated, not applied",
+      "properties": {
+        "evaluated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "evaluated_by": {
+          "type": "string"
+        },
+        "current_level": {
+          "type": "string"
+        },
+        "eligible_next_level": {
+          "type": "string"
+        },
+        "eligible": {
+          "type": "boolean"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "blocking_conditions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence_summary": {
+          "type": "object"
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "approved_by": {
+          "type": "string"
+        },
+        "approved_from": {
+          "type": "string"
+        },
+        "approved_to": {
+          "type": "string"
+        },
+        "approval_reason": {
+          "type": "string"
+        },
+        "at_maximum": {
+          "type": "boolean",
+          "title": "Capability is at its MAX_AUTONOMY ceiling \u2014 no further upgrade permitted"
+        },
+        "max_autonomy": {
+          "type": "string",
+          "title": "Capability MAX_AUTONOMY ceiling (e.g. observe, recommend)"
+        },
+        "max_autonomy_label": {
+          "type": "string",
+          "title": "Human-readable label for the capability ceiling"
+        }
+      },
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "is_sample": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "capability"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_user_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "$or": [
+        {
+          "data.owner_user_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

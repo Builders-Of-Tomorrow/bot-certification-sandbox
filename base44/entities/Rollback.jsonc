@@ -1,0 +1,96 @@
+{
+  "name": "Rollback",
+  "type": "object",
+  "properties": {
+    "description": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "business_profile_id": {
+      "type": "string"
+    },
+    "mission_id": {
+      "type": "string"
+    },
+    "proof_id": {
+      "type": "string"
+    },
+    "task_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "reason": {
+      "type": "string"
+    },
+    "evidence": {
+      "type": "string"
+    },
+    "rollback_strategy": {
+      "type": "string"
+    },
+    "rolled_back_by": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "initiated",
+        "completed",
+        "failed"
+      ],
+      "default": "completed"
+    },
+    "cost_recovered": {
+      "type": "number",
+      "default": 0
+    },
+    "trust_delta": {
+      "type": "number"
+    },
+    "lessons": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "mission_id",
+    "reason"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

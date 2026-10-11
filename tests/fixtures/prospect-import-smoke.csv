@@ -1,0 +1,4 @@
+business_name,contact_name,phone,email,industry,location,website,lead_source,status,estimated_value,next_follow_up,notes
+BOT_TEST_CSV_FULL,Test Contact,,,Construction,Ontario,,csv_test,new_lead,1250,2026-10-01,Full valid CSV smoke-test row
+BOT_TEST_CSV_MINIMAL,,,,,,,,,,,Minimal valid row
+,,,,,,,,,,,Invalid row missing required business_name

@@ -1,0 +1,227 @@
+{
+  "name": "Conversation",
+  "type": "object",
+  "properties": {
+    "lead_id": {
+      "type": "string",
+      "title": "Linked Lead"
+    },
+    "business_profile_id": {
+      "type": "string"
+    },
+    "owner_user_id": {
+      "type": "string"
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "phone",
+        "email",
+        "in_person",
+        "video",
+        "sms",
+        "other"
+      ],
+      "default": "phone"
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "outbound",
+        "inbound"
+      ],
+      "default": "outbound"
+    },
+    "person_spoken_with": {
+      "type": "string"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "summary": {
+      "type": "string",
+      "title": "What they said"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "no_answer",
+        "voicemail",
+        "conversation_had",
+        "successful_commitment",
+        "not_interested",
+        "follow_up_scheduled"
+      ],
+      "default": "conversation_had",
+      "title": "Conversation outcome"
+    },
+    "commitment_type": {
+      "type": "string",
+      "enum": [
+        "demo",
+        "proposal",
+        "deal",
+        "next_call",
+        "general"
+      ],
+      "default": "general",
+      "title": "What they committed to"
+    },
+    "commitment_detail": {
+      "type": "string"
+    },
+    "next_step": {
+      "type": "string"
+    },
+    "next_follow_up": {
+      "type": "string",
+      "format": "date"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "transcript": {
+      "type": "string"
+    },
+    "ai_insights": {
+      "type": "string",
+      "title": "AI-extracted insights (additive, never overwrites owner notes)"
+    },
+    "pipeline_updated": {
+      "type": "boolean",
+      "default": false
+    },
+    "pipeline_stage_from": {
+      "type": "string"
+    },
+    "pipeline_stage_to": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "lead_id",
+    "outcome"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_user_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "$and": [
+            {
+              "data.owner_user_id": "{{user.id}}"
+            },
+            {
+              "$or": [
+                {
+                  "user_condition": {
+                    "role": "user"
+                  }
+                },
+                {
+                  "user_condition": {
+                    "role": "sales_closer"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "$and": [
+            {
+              "$or": [
+                {
+                  "data.owner_user_id": "{{user.id}}"
+                },
+                {
+                  "created_by_id": "{{user.id}}"
+                }
+              ]
+            },
+            {
+              "$or": [
+                {
+                  "user_condition": {
+                    "role": "user"
+                  }
+                },
+                {
+                  "user_condition": {
+                    "role": "sales_closer"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "$and": [
+            {
+              "$or": [
+                {
+                  "data.owner_user_id": "{{user.id}}"
+                },
+                {
+                  "created_by_id": "{{user.id}}"
+                }
+              ]
+            },
+            {
+              "$or": [
+                {
+                  "user_condition": {
+                    "role": "user"
+                  }
+                },
+                {
+                  "user_condition": {
+                    "role": "sales_closer"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

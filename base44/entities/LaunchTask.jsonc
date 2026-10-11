@@ -1,0 +1,114 @@
+{
+  "name": "LaunchTask",
+  "type": "object",
+  "properties": {
+    "launch_id": {
+      "type": "string",
+      "title": "Linked Launch"
+    },
+    "business_profile_id": {
+      "type": "string",
+      "title": "Client Workspace"
+    },
+    "owner_user_id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "title": "Task Title"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description"
+    },
+    "assigned_owner": {
+      "type": "string",
+      "title": "Assigned Owner"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "not_started",
+        "waiting_on_client",
+        "in_progress",
+        "ready_to_test",
+        "passed",
+        "blocked"
+      ],
+      "default": "not_started",
+      "title": "Status"
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Due Date"
+    },
+    "required_access": {
+      "type": "string",
+      "title": "Required Client Access or Information"
+    },
+    "next_action": {
+      "type": "string",
+      "title": "Next Action"
+    },
+    "next_action_owner": {
+      "type": "string",
+      "title": "Next Action Owner"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    },
+    "waiting_dependency": {
+      "type": "string",
+      "title": "What We're Waiting On (required when Waiting on Client)"
+    },
+    "blocked_reason": {
+      "type": "string",
+      "title": "Blocker Reason (required when Blocked)"
+    },
+    "order": {
+      "type": "number",
+      "default": 0
+    },
+    "is_template": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "launch_id",
+    "business_profile_id",
+    "title",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

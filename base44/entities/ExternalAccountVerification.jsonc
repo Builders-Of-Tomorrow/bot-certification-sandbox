@@ -1,0 +1,116 @@
+{
+  "name": "ExternalAccountVerification",
+  "type": "object",
+  "properties": {
+    "business_profile_id": {
+      "type": "string",
+      "title": "Client Workspace"
+    },
+    "owner_user_id": {
+      "type": "string",
+      "title": "Workspace Owner"
+    },
+    "account_type": {
+      "type": "string",
+      "enum": [
+        "google",
+        "meta",
+        "domain",
+        "stripe",
+        "other"
+      ],
+      "title": "External Account Type"
+    },
+    "account_label": {
+      "type": "string",
+      "title": "Human-readable label (e.g. 'Google Workspace', 'Business Domain')"
+    },
+    "method": {
+      "type": "string",
+      "enum": [
+        "oauth",
+        "domain_dns",
+        "admin_attestation"
+      ],
+      "title": "Verification Method"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "verified",
+        "attested",
+        "rejected"
+      ],
+      "default": "pending",
+      "title": "Verification Status"
+    },
+    "evidence": {
+      "type": "string",
+      "title": "Evidence text or link proving ownership"
+    },
+    "reason": {
+      "type": "string",
+      "title": "Reason (required for admin attestation)"
+    },
+    "verified_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Verified At"
+    },
+    "verified_by": {
+      "type": "string",
+      "title": "Verified By (user id or 'admin_attestation')"
+    },
+    "verifier_name": {
+      "type": "string",
+      "title": "Verifier display name"
+    },
+    "audit_log_id": {
+      "type": "string",
+      "title": "Linked AuditLog entry (attestation only)"
+    }
+  },
+  "required": [
+    "business_profile_id",
+    "account_type",
+    "method",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "data.owner_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

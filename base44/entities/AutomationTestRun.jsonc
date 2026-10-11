@@ -1,0 +1,56 @@
+{
+  "name": "AutomationTestRun",
+  "type": "object",
+  "properties": {
+    "business_profile_id": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "running",
+        "passed",
+        "failed"
+      ]
+    },
+    "task_id": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "finished_at": {
+      "type": "string"
+    },
+    "test_name": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "business_profile_id",
+    "status",
+    "test_name"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

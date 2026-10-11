@@ -1,0 +1,86 @@
+{
+  "name": "WebsiteRequest",
+  "type": "object",
+  "properties": {
+    "submission_id": {
+      "type": "string"
+    },
+    "contact_name": {
+      "type": "string"
+    },
+    "business_name": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "industry": {
+      "type": "string"
+    },
+    "location": {
+      "type": "string"
+    },
+    "website": {
+      "type": "string"
+    },
+    "package_interest": {
+      "type": "string"
+    },
+    "needs": {
+      "type": "string"
+    },
+    "goals": {
+      "type": "string"
+    },
+    "review_notes": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "new",
+        "reviewing",
+        "proposal_sent",
+        "awaiting_payment",
+        "closed"
+      ],
+      "default": "new"
+    },
+    "source": {
+      "type": "string",
+      "default": "website_request"
+    }
+  },
+  "required": [
+    "submission_id",
+    "contact_name",
+    "business_name",
+    "email",
+    "needs"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

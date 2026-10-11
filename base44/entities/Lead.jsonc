@@ -1,0 +1,641 @@
+{
+  "name": "Lead",
+  "type": "object",
+  "properties": {
+    "business_profile_id": {
+      "type": "string",
+      "title": "Business Twin"
+    },
+    "business_name": {
+      "type": "string"
+    },
+    "owner_user_id": {
+      "type": "string",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "contact_name": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "industry": {
+      "type": "string"
+    },
+    "location": {
+      "type": "string"
+    },
+    "website": {
+      "type": "string"
+    },
+    "lead_source": {
+      "type": "string",
+      "default": "bot_mission"
+    },
+    "services_interested": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "assessment_answers": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "new_lead",
+        "qualified",
+        "ready_to_call",
+        "contacted",
+        "follow_up",
+        "discovery",
+        "proposal",
+        "negotiation",
+        "won",
+        "lost"
+      ],
+      "default": "new_lead"
+    },
+    "last_contacted": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "next_follow_up": {
+      "type": "string",
+      "format": "date"
+    },
+    "owner": {
+      "type": "string",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "estimated_value": {
+      "type": "number"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "demo_status": {
+      "type": "string",
+      "enum": [
+        "none",
+        "booked",
+        "completed",
+        "no_show",
+        "cancelled"
+      ],
+      "default": "none"
+    },
+    "demo_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "onboarding_status": {
+      "type": "string",
+      "enum": [
+        "not_started",
+        "invited",
+        "in_progress",
+        "waiting_on_customer",
+        "complete"
+      ],
+      "default": "not_started"
+    },
+    "customer_status": {
+      "type": "string",
+      "enum": [
+        "prospect",
+        "active",
+        "inactive",
+        "churned"
+      ],
+      "default": "prospect"
+    },
+    "recurring_customer": {
+      "type": "boolean",
+      "default": false
+    },
+    "recurring_revenue": {
+      "type": "number",
+      "default": 0
+    },
+    "won_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "lost_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "lost_reason": {
+      "type": "string"
+    },
+    "is_sample": {
+      "type": "boolean",
+      "default": false
+    },
+    "lead_stage": {
+      "type": "string",
+      "enum": [
+        "new",
+        "research_needed",
+        "ready_to_contact",
+        "contacted",
+        "discovery",
+        "demo_scheduled",
+        "demo_completed",
+        "proposal",
+        "won",
+        "lost",
+        "nurture"
+      ],
+      "default": "new"
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "unscored",
+        "high",
+        "medium",
+        "low"
+      ],
+      "default": "unscored"
+    },
+    "bot_fit_score": {
+      "type": "number",
+      "default": 0
+    },
+    "bot_fit_explanation": {
+      "type": "string"
+    },
+    "decision_maker_role": {
+      "type": "string"
+    },
+    "facebook": {
+      "type": "string"
+    },
+    "other_profiles": {
+      "type": "string"
+    },
+    "public_address": {
+      "type": "string"
+    },
+    "contact_verification_status": {
+      "type": "string",
+      "enum": [
+        "not_assessed",
+        "unverified",
+        "verified"
+      ],
+      "default": "not_assessed"
+    },
+    "contact_verification_source": {
+      "type": "string"
+    },
+    "contact_verification_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "next_task": {
+      "type": "string"
+    },
+    "next_action_owner": {
+      "type": "string"
+    },
+    "overview_description": {
+      "type": "string"
+    },
+    "main_services": {
+      "type": "string"
+    },
+    "customers_served": {
+      "type": "string"
+    },
+    "service_area": {
+      "type": "string"
+    },
+    "approx_distance_km": {
+      "type": "number"
+    },
+    "year_established": {
+      "type": "number"
+    },
+    "how_customers_inquire": {
+      "type": "string"
+    },
+    "verified_strengths": {
+      "type": "string"
+    },
+    "recent_activity": {
+      "type": "string"
+    },
+    "bot_opportunities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "observation": {
+            "type": "string"
+          },
+          "problem": {
+            "type": "string"
+          },
+          "discovery_question": {
+            "type": "string"
+          },
+          "workflow": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "required_access": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "sales_pitch": {
+      "type": "object",
+      "properties": {
+        "hook": {
+          "type": "string"
+        },
+        "pitch": {
+          "type": "string"
+        },
+        "discovery_questions": {
+          "type": "string"
+        },
+        "demo": {
+          "type": "string"
+        },
+        "objection": {
+          "type": "string"
+        },
+        "response": {
+          "type": "string"
+        }
+      }
+    },
+    "call_status": {
+      "type": "string",
+      "enum": [
+        "not_called",
+        "no_answer",
+        "voicemail",
+        "connected"
+      ],
+      "default": "not_called"
+    },
+    "contact_method": {
+      "type": "string"
+    },
+    "person_spoken_with": {
+      "type": "string"
+    },
+    "what_they_said": {
+      "type": "string"
+    },
+    "what_they_cared_about": {
+      "type": "string"
+    },
+    "questions_objections": {
+      "type": "string"
+    },
+    "interest": {
+      "type": "string",
+      "enum": [
+        "unknown",
+        "not_interested",
+        "open_to_discussion",
+        "interested"
+      ],
+      "default": "unknown"
+    },
+    "demo_outcome": {
+      "type": "string"
+    },
+    "offer_presented": {
+      "type": "string"
+    },
+    "offer_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "do_not_contact": {
+      "type": "boolean",
+      "default": false,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "do_not_contact_reason": {
+      "type": "string",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "digital_presence": {
+      "type": "object",
+      "properties": {
+        "website_usability": {
+          "type": "string"
+        },
+        "quote_forms": {
+          "type": "string"
+        },
+        "online_booking": {
+          "type": "string"
+        },
+        "service_info": {
+          "type": "string"
+        },
+        "review_presence": {
+          "type": "string"
+        },
+        "facebook_activity": {
+          "type": "string"
+        },
+        "customer_journey": {
+          "type": "string"
+        }
+      }
+    },
+    "priority_scoring": {
+      "type": "object",
+      "properties": {
+        "industry_fit": {
+          "type": "number"
+        },
+        "evidence": {
+          "type": "number"
+        },
+        "contactability": {
+          "type": "number"
+        },
+        "timing": {
+          "type": "number"
+        },
+        "feasibility": {
+          "type": "number"
+        }
+      }
+    },
+    "research_sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "link": {
+            "type": "string"
+          },
+          "fact": {
+            "type": "string"
+          },
+          "date_checked": {
+            "type": "string",
+            "format": "date"
+          },
+          "unknowns": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "contact_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "method": {
+            "type": "string"
+          },
+          "person": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "next_step": {
+            "type": "string"
+          },
+          "follow_up_due": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      }
+    },
+    "assignment_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "from_user_id": {
+            "type": "string"
+          },
+          "to_user_id": {
+            "type": "string"
+          },
+          "by_user_id": {
+            "type": "string"
+          },
+          "by_name": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "default": [],
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "stage_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "from_stage": {
+            "type": "string"
+          },
+          "to_stage": {
+            "type": "string"
+          },
+          "by_user_id": {
+            "type": "string"
+          },
+          "by_name": {
+            "type": "string"
+          }
+        }
+      },
+      "default": [],
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "business_name"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "$and": [
+            {
+              "data.owner_user_id": "{{user.id}}"
+            },
+            {
+              "$or": [
+                {
+                  "user_condition": {
+                    "role": "user"
+                  }
+                },
+                {
+                  "user_condition": {
+                    "role": "sales_closer"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "$and": [
+            {
+              "data.owner_user_id": "{{user.id}}"
+            },
+            {
+              "$or": [
+                {
+                  "user_condition": {
+                    "role": "user"
+                  }
+                },
+                {
+                  "user_condition": {
+                    "role": "sales_closer"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "$and": [
+            {
+              "data.owner_user_id": "{{user.id}}"
+            },
+            {
+              "$or": [
+                {
+                  "user_condition": {
+                    "role": "user"
+                  }
+                },
+                {
+                  "user_condition": {
+                    "role": "sales_closer"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

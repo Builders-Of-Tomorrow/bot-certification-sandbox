@@ -1,0 +1,178 @@
+{
+  "name": "ClientConfiguration",
+  "type": "object",
+  "properties": {
+    "description": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "owner_user_id": {
+      "type": "string"
+    },
+    "business_profile_id": {
+      "type": "string"
+    },
+    "business_name": {
+      "type": "string"
+    },
+    "industry": {
+      "type": "string"
+    },
+    "vertical_pack": {
+      "type": "string",
+      "enum": [
+        "general",
+        "contractor",
+        "automotive",
+        "landscaping",
+        "local_retail",
+        "bot_internal_sales"
+      ],
+      "default": "general"
+    },
+    "primary_bottleneck": {
+      "type": "string"
+    },
+    "primary_goal": {
+      "type": "string"
+    },
+    "website_required": {
+      "type": "boolean",
+      "default": false
+    },
+    "enabled_modules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [
+        "executive",
+        "pipeline",
+        "money_desk",
+        "opportunity_radar",
+        "missions",
+        "tasks",
+        "trust",
+        "proof",
+        "weekly_report",
+        "business_twin",
+        "approvals"
+      ]
+    },
+    "brand_name": {
+      "type": "string"
+    },
+    "brand_logo_url": {
+      "type": "string"
+    },
+    "brand_primary_color": {
+      "type": "string"
+    },
+    "brand_secondary_color": {
+      "type": "string"
+    },
+    "brand_accent_color": {
+      "type": "string"
+    },
+    "brand_voice": {
+      "type": "string"
+    },
+    "setup_status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "configuring",
+        "ready_for_review",
+        "complete"
+      ],
+      "default": "draft"
+    },
+    "onboarding_step": {
+      "type": "number",
+      "default": 1
+    },
+    "launch_status": {
+      "type": "string",
+      "enum": [
+        "not_started",
+        "testing",
+        "blocked",
+        "ready",
+        "launched"
+      ],
+      "default": "not_started"
+    },
+    "configuration_version": {
+      "type": "string",
+      "default": "1.0"
+    },
+    "created_from_template": {
+      "type": "boolean",
+      "default": true
+    },
+    "template_id": {
+      "type": "string",
+      "title": "Clean Client Template this config was built from"
+    },
+    "template_version": {
+      "type": "string",
+      "title": "Version of the template at creation time"
+    },
+    "template_content_hash": {
+      "type": "string",
+      "title": "djb2 hash of the template content at creation time \u2014 tamper detection for template_provenance"
+    },
+    "wizard_idempotency_key": {
+      "type": "string",
+      "title": "Stable key used by the Client Setup Wizard to dedupe a retry/refresh against a lost response",
+      "maxLength": 100
+    }
+  },
+  "required": [
+    "owner_user_id",
+    "business_name"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "data.owner_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.owner_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

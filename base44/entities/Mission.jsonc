@@ -1,0 +1,284 @@
+{
+  "name": "Mission",
+  "properties": {
+    "actual_cost": {
+      "default": 0,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      },
+      "type": "number"
+    },
+    "approval_required": {
+      "default": false,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      },
+      "type": "boolean"
+    },
+    "approval_requirements": {
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      },
+      "type": "string"
+    },
+    "assigned_agents": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "attributed_revenue": {
+      "default": 0,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      },
+      "type": "number"
+    },
+    "baseline": {
+      "type": "number"
+    },
+    "budget": {
+      "default": 0,
+      "type": "number"
+    },
+    "business_kpi": {
+      "type": "string"
+    },
+    "business_profile_id": {
+      "type": "string"
+    },
+    "confidence": {
+      "default": 0,
+      "type": "number"
+    },
+    "deadline": {
+      "format": "date",
+      "type": "string"
+    },
+    "dependencies": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "description": {
+      "type": "string"
+    },
+    "execution_idempotency_key": {
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      },
+      "type": "string"
+    },
+    "execution_running": {
+      "default": false,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      },
+      "type": "boolean"
+    },
+    "execution_started_at": {
+      "format": "date-time",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      },
+      "type": "string"
+    },
+    "expected_cost": {
+      "default": 0,
+      "type": "number"
+    },
+    "expected_value": {
+      "default": 0,
+      "type": "number"
+    },
+    "failure_condition": {
+      "type": "string"
+    },
+    "goal": {
+      "type": "string"
+    },
+    "is_sample": {
+      "default": false,
+      "type": "boolean"
+    },
+    "learning_summary": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "originating_opportunity": {
+      "type": "string"
+    },
+    "originating_opportunity_id": {
+      "type": "string"
+    },
+    "outcome": {
+      "type": "string"
+    },
+    "owner_decisions": {
+      "type": "string"
+    },
+    "owner_user_id": {
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      },
+      "type": "string"
+    },
+    "progress": {
+      "default": 0,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      },
+      "type": "number"
+    },
+    "progress_percent": {
+      "default": 0,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      },
+      "type": "number"
+    },
+    "risk_level": {
+      "default": "medium",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "type": "string"
+    },
+    "rollback_strategy": {
+      "type": "string"
+    },
+    "status": {
+      "default": "proposed",
+      "enum": [
+        "proposed",
+        "planning",
+        "awaiting_approval",
+        "approved",
+        "running",
+        "monitoring",
+        "completed",
+        "partially_successful",
+        "failed",
+        "cancelled",
+        "rolled_back"
+      ],
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      },
+      "type": "string"
+    },
+    "success_condition": {
+      "type": "string"
+    },
+    "target": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.owner_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  },
+  "type": "object"
+}

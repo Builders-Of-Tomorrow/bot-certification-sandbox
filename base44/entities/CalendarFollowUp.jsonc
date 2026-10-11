@@ -1,0 +1,89 @@
+{
+  "name": "CalendarFollowUp",
+  "type": "object",
+  "properties": {
+    "description": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "event_id": {
+      "type": "string",
+      "title": "Google Calendar event id"
+    },
+    "event_summary": {
+      "type": "string"
+    },
+    "event_end": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "lead_id": {
+      "type": "string",
+      "title": "Matched Lead"
+    },
+    "prospect_email": {
+      "type": "string"
+    },
+    "prospect_name": {
+      "type": "string"
+    },
+    "business_name": {
+      "type": "string"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "sent",
+        "failed",
+        "skipped",
+        "shadow"
+      ],
+      "default": "sent"
+    },
+    "error": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "event_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

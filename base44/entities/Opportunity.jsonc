@@ -1,0 +1,208 @@
+{
+  "name": "Opportunity",
+  "type": "object",
+  "properties": {
+    "business_profile_id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "sales",
+        "marketing",
+        "seo",
+        "reputation",
+        "competitive",
+        "website",
+        "operations",
+        "financial"
+      ]
+    },
+    "description": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string",
+      "default": "ai_analysis"
+    },
+    "evidence": {
+      "type": "string"
+    },
+    "affected_goal": {
+      "type": "string"
+    },
+    "estimated_revenue_impact": {
+      "type": "number",
+      "default": 0
+    },
+    "estimated_cost": {
+      "type": "number",
+      "default": 0
+    },
+    "estimated_time": {
+      "type": "string"
+    },
+    "confidence": {
+      "type": "number",
+      "default": 0
+    },
+    "confidence_score": {
+      "type": "number",
+      "default": 0
+    },
+    "urgency": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "default": "medium"
+    },
+    "risk_level": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "default": "medium"
+    },
+    "recommended_action": {
+      "type": "string"
+    },
+    "priority_reason": {
+      "type": "string",
+      "title": "Why this ranks here"
+    },
+    "required_agents": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "approval_required": {
+      "type": "boolean",
+      "default": true
+    },
+    "expiration_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "related_competitors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "related_customers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "related_customers_leads": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "mission_status": {
+      "type": "string",
+      "enum": [
+        "none",
+        "proposed",
+        "running",
+        "completed",
+        "rejected"
+      ],
+      "default": "none"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "new",
+        "reviewed",
+        "mission_created",
+        "dismissed",
+        "expired"
+      ],
+      "default": "new"
+    },
+    "opportunity_score": {
+      "type": "number",
+      "default": 0
+    },
+    "discovered_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "is_sample": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "title",
+    "category"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

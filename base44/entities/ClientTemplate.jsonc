@@ -1,0 +1,149 @@
+{
+  "name": "ClientTemplate",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Template Name"
+    },
+    "version": {
+      "type": "string",
+      "title": "Template Version",
+      "default": "1.0"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "approved",
+        "retired"
+      ],
+      "default": "draft",
+      "title": "Approval Status"
+    },
+    "approved_by": {
+      "type": "string",
+      "title": "Approved By (user id)"
+    },
+    "approved_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Approved At"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "vertical_packs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [
+        "general"
+      ],
+      "title": "Allowed Vertical Packs"
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [
+        "executive",
+        "dashboard",
+        "business_twin",
+        "pipeline",
+        "money_desk",
+        "opportunity_radar",
+        "missions",
+        "tasks",
+        "trust",
+        "proof",
+        "weekly_report",
+        "approvals"
+      ],
+      "title": "Allowed Module Set"
+    },
+    "default_config": {
+      "type": "object",
+      "properties": {
+        "vertical_pack": {
+          "type": "string"
+        },
+        "website_required": {
+          "type": "boolean"
+        },
+        "automation_level": {
+          "type": "string",
+          "enum": [
+            "observe",
+            "recommend",
+            "guarded_autopilot",
+            "managed_autopilot"
+          ],
+          "default": "observe"
+        }
+      },
+      "default": {
+        "vertical_pack": "general",
+        "website_required": false,
+        "automation_level": "observe"
+      },
+      "title": "Clean Default Configuration"
+    },
+    "launch_task_templates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "required_access": {
+            "type": "string"
+          },
+          "next_action": {
+            "type": "string"
+          }
+        }
+      },
+      "default": [],
+      "title": "Generic Launch Task Templates"
+    },
+    "is_sample": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "name",
+    "version",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+business_name,contact_name,phone,email,industry,location,website,lead_source,status,estimated_value,next_follow_up,notes
+BOT_TEST_CSV_FULL,CSV Test Contact,5195550101,csv-test@example.invalid,Construction,Test Only,https://example.invalid/bot-test,csv_test,,,,Full valid test row
+BOT_TEST_CSV_MINIMAL,,,,,,,,,,,Minimal valid test row
+,,,,,,,,,,,Missing business_name should be skipped

@@ -1,0 +1,247 @@
+{
+  "name": "ShadowAction",
+  "type": "object",
+  "properties": {
+    "business_profile_id": {
+      "type": "string",
+      "title": "Client Workspace"
+    },
+    "owner_user_id": {
+      "type": "string",
+      "title": "Owner"
+    },
+    "mission_id": {
+      "type": "string",
+      "title": "Linked Mission"
+    },
+    "task_id": {
+      "type": "string",
+      "title": "Linked AITask (if shadowed from an existing planned task)"
+    },
+    "approval_id": {
+      "type": "string",
+      "title": "Linked Approval (if shadowed from an existing approval)"
+    },
+    "agent": {
+      "type": "string",
+      "title": "Agent that proposed this action"
+    },
+    "capability": {
+      "type": "string",
+      "title": "Capability (links to TrustProfile.capability)"
+    },
+    "execution_mode": {
+      "type": "string",
+      "enum": [
+        "shadow"
+      ],
+      "default": "shadow",
+      "title": "Execution mode \u2014 always shadow for ShadowAction records"
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "email",
+        "calendar",
+        "lead",
+        "payment",
+        "publish",
+        "booking",
+        "other"
+      ],
+      "title": "Action channel \u2014 the type of external side-effect that WOULD occur"
+    },
+    "proposed_action": {
+      "type": "string",
+      "title": "Proposed action description (immutable after creation)",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "target": {
+      "type": "string",
+      "title": "Intended recipient or destination (immutable after creation)",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "proposed_payload": {
+      "type": "object",
+      "title": "Exact proposed payload \u2014 email body, event details, lead changes, etc. (immutable after creation)",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "expected_outcome": {
+      "type": "string",
+      "title": "Predicted outcome if the action were executed"
+    },
+    "expected_business_value": {
+      "type": "number",
+      "default": 0,
+      "title": "Expected business value (CAD)"
+    },
+    "expected_cost": {
+      "type": "number",
+      "default": 0,
+      "title": "Expected cost (CAD)"
+    },
+    "calculated_risk": {
+      "type": "number",
+      "default": 0,
+      "title": "Calculated risk score 0-100"
+    },
+    "guardrails_evaluated": {
+      "type": "object",
+      "title": "Snapshot of all guardrail values at shadow evaluation time",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "would_allow": {
+      "type": "boolean",
+      "default": false,
+      "title": "WOULD ALLOW \u2014 all guardrails pass and live execution would be permitted",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "block_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "title": "WOULD BLOCK reasons \u2014 guardrail violations that would prevent live execution",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "approvals_required": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "title": "Approvals that WOULD have been required before live execution",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "title": "Owner/admin evaluation of the agent's decision quality (NOT permission to execute)",
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "approved",
+            "rejected",
+            "corrected"
+          ],
+          "default": "pending"
+        },
+        "evaluated_by": {
+          "type": "string"
+        },
+        "evaluated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "corrected_action": {
+          "type": "string",
+          "title": "Owner's corrected version of the action (original is never overwritten)"
+        },
+        "corrected_payload": {
+          "type": "object",
+          "title": "Owner's corrected payload (original is never overwritten)"
+        },
+        "correction_reason": {
+          "type": "string"
+        }
+      },
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "is_sample": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "business_profile_id",
+    "mission_id",
+    "proposed_action",
+    "execution_mode"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "data.owner_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+business_name,contact_name,phone,email,industry,location,website,lead_source,status,estimated_value,next_follow_up,notes
+BOT_TEST_CSV_01,Test Contact One,5195550101,test01@example.invalid,Construction,Test Only,https://example.invalid/01,csv_test,new_lead,1000,,Five-row import dry run
+BOT_TEST_CSV_02,Test Contact Two,5195550102,test02@example.invalid,Landscaping,Test Only,https://example.invalid/02,csv_test,new_lead,2000,,Five-row import dry run
+BOT_TEST_CSV_03,Test Contact Three,5195550103,test03@example.invalid,Auto Repair,Test Only,https://example.invalid/03,csv_test,new_lead,3000,,Five-row import dry run
+BOT_TEST_CSV_04,Test Contact Four,5195550104,test04@example.invalid,Pool Services,Test Only,https://example.invalid/04,csv_test,new_lead,4000,,Five-row import dry run
+BOT_TEST_CSV_05,Test Contact Five,5195550105,test05@example.invalid,Startup,Test Only,https://example.invalid/05,csv_test,new_lead,5000,,Five-row import dry run

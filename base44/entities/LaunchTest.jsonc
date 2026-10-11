@@ -1,0 +1,103 @@
+{
+  "name": "LaunchTest",
+  "type": "object",
+  "properties": {
+    "launch_id": {
+      "type": "string"
+    },
+    "business_profile_id": {
+      "type": "string"
+    },
+    "owner_user_id": {
+      "type": "string"
+    },
+    "task_id": {
+      "type": "string"
+    },
+    "test_name": {
+      "type": "string"
+    },
+    "expected_result": {
+      "type": "string"
+    },
+    "actual_result": {
+      "type": "string"
+    },
+    "result": {
+      "type": "string",
+      "enum": [
+        "not_completed",
+        "passed",
+        "failed"
+      ]
+    },
+    "evidence_reference": {
+      "type": "string"
+    },
+    "issue": {
+      "type": "string"
+    },
+    "next_action": {
+      "type": "string"
+    },
+    "tested_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "tested_by": {
+      "type": "string"
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reviewed_by": {
+      "type": "string"
+    },
+    "review_decision": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "default": "pending"
+    }
+  },
+  "required": [
+    "launch_id",
+    "business_profile_id",
+    "test_name",
+    "expected_result",
+    "result"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

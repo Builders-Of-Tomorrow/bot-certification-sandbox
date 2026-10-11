@@ -1,0 +1,81 @@
+{
+  "name": "TemplateRegistry",
+  "type": "object",
+  "properties": {
+    "template_id": {
+      "type": "string",
+      "title": "ClientTemplate ID this registry entry tracks"
+    },
+    "template_name": {
+      "type": "string",
+      "title": "Template Name (denormalized for audit readability)"
+    },
+    "version": {
+      "type": "string",
+      "title": "Template Version"
+    },
+    "content_hash": {
+      "type": "string",
+      "title": "djb2 base36 hash of the template's content fields"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "approved",
+        "revoked"
+      ],
+      "default": "approved",
+      "title": "Registry Status"
+    },
+    "approved_by": {
+      "type": "string",
+      "title": "Approved By (user id)"
+    },
+    "approved_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Approved At"
+    },
+    "revoked_by": {
+      "type": "string",
+      "title": "Revoked By (user id)"
+    },
+    "revoked_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Revoked At"
+    },
+    "revoke_reason": {
+      "type": "string",
+      "title": "Reason for revocation"
+    }
+  },
+  "required": [
+    "template_id",
+    "version",
+    "content_hash",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

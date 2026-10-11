@@ -1,0 +1,44 @@
+{
+  "name": "Post-Meeting Follow-Up",
+  "description": "Every 5 minutes, finds meetings that just ended on the shared Google Calendar and sends a Gmail follow-up email to the matched prospect.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/5 * * * *",
+      "one_time_date": null,
+      "timezone": "America/Toronto",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "post_meeting_followup",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "send_followups": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "sendPostMeetingFollowUps"
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Send post-meeting follow-ups",
+            "description": "Polls ended calendar events and emails prospects via Gmail"
+          }
+        }
+      }
+    ]
+  }
+}

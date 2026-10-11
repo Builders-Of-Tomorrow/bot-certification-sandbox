@@ -1,0 +1,222 @@
+{
+  "name": "BusinessMemory",
+  "properties": {
+    "actively_used": {
+      "default": true,
+      "type": "boolean"
+    },
+    "business_impact": {
+      "type": "string"
+    },
+    "business_profile_id": {
+      "type": "string"
+    },
+    "category": {
+      "enum": [
+        "sales",
+        "marketing",
+        "seo",
+        "reputation",
+        "competitive",
+        "operations",
+        "financial",
+        "customer",
+        "seasonal",
+        "messaging",
+        "website",
+        "general"
+      ],
+      "type": "string"
+    },
+    "confidence": {
+      "default": 0,
+      "type": "number"
+    },
+    "confidence_score": {
+      "default": 0,
+      "type": "number"
+    },
+    "correction_history": {
+      "items": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "changes": {
+            "items": {
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "new": {
+                  "type": "string"
+                },
+                "old": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "correction_notes": {
+      "type": "string"
+    },
+    "data_source": {
+      "type": "string"
+    },
+    "date_discovered": {
+      "format": "date",
+      "type": "string"
+    },
+    "description": {
+      "maxLength": 1000,
+      "type": "string"
+    },
+    "disputed": {
+      "default": false,
+      "type": "boolean"
+    },
+    "evidence": {
+      "type": "string"
+    },
+    "insight": {
+      "type": "string"
+    },
+    "is_sample": {
+      "default": false,
+      "type": "boolean"
+    },
+    "observations": {
+      "default": 0,
+      "type": "number"
+    },
+    "owner_user_id": {
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      },
+      "type": "string"
+    },
+    "proof_entry_id": {
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      },
+      "title": "Linked ProofEntry \u2014 source of truth for verification provenance",
+      "type": "string"
+    },
+    "related_mission": {
+      "type": "string"
+    },
+    "superseded_by": {
+      "type": "string"
+    },
+    "verification_tier": {
+      "default": "unverified",
+      "enum": [
+        "potential",
+        "unverified",
+        "owner_verified",
+        "system_verified",
+        "rejected"
+      ],
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      },
+      "title": "Verification tier inherited from linked ProofEntry",
+      "type": "string"
+    },
+    "verification_updated_at": {
+      "format": "date-time",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      },
+      "title": "When verification provenance was last synced from ProofEntry",
+      "type": "string"
+    }
+  },
+  "required": [
+    "insight"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.owner_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  },
+  "type": "object"
+}

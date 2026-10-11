@@ -1,0 +1,182 @@
+{
+  "name": "SalesV2Lead",
+  "type": "object",
+  "properties": {
+    "business_name": {
+      "type": "string"
+    },
+    "contact_name": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "industry": {
+      "type": "string"
+    },
+    "location": {
+      "type": "string"
+    },
+    "website": {
+      "type": "string"
+    },
+    "owner_user_id": {
+      "type": "string"
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "assigned",
+        "first_contact",
+        "discovery",
+        "demo",
+        "proposal",
+        "negotiation",
+        "won",
+        "lost",
+        "nurture"
+      ],
+      "default": "assigned"
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low",
+        "unscored"
+      ],
+      "default": "unscored"
+    },
+    "lead_source": {
+      "type": "string",
+      "default": "manual"
+    },
+    "next_follow_up": {
+      "type": "string",
+      "format": "date"
+    },
+    "next_task": {
+      "type": "string"
+    },
+    "estimated_value": {
+      "type": "number",
+      "default": 0
+    },
+    "notes": {
+      "type": "string"
+    },
+    "do_not_contact": {
+      "type": "boolean",
+      "default": false
+    },
+    "assignment_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "from_user_id": {
+            "type": "string"
+          },
+          "to_user_id": {
+            "type": "string"
+          },
+          "by_user_id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "default": []
+    },
+    "stage_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "from_stage": {
+            "type": "string"
+          },
+          "to_stage": {
+            "type": "string"
+          },
+          "by_user_id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "by_name": {
+            "type": "string"
+          }
+        }
+      },
+      "default": []
+    },
+    "v2_key": {
+      "type": "string"
+    },
+    "demo_status": {
+      "type": "string",
+      "enum": [
+        "none",
+        "booked",
+        "completed",
+        "no_show",
+        "cancelled"
+      ],
+      "default": "none"
+    },
+    "demo_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "business_name",
+    "owner_user_id",
+    "v2_key"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

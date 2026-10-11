@@ -1,0 +1,92 @@
+{
+  "name": "SalesV2Conversation",
+  "type": "object",
+  "properties": {
+    "lead_id": {
+      "type": "string"
+    },
+    "owner_user_id": {
+      "type": "string"
+    },
+    "v2_key": {
+      "type": "string"
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "phone",
+        "email",
+        "sms",
+        "video",
+        "in_person",
+        "other"
+      ],
+      "default": "phone"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "no_answer",
+        "voicemail",
+        "conversation_had",
+        "follow_up_scheduled",
+        "not_interested",
+        "successful_commitment"
+      ],
+      "default": "conversation_had"
+    },
+    "person_spoken_with": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "next_step": {
+      "type": "string"
+    },
+    "next_follow_up": {
+      "type": "string",
+      "format": "date"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "lead_id",
+    "owner_user_id",
+    "outcome",
+    "occurred_at",
+    "v2_key"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

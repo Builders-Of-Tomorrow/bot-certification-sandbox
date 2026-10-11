@@ -1,0 +1,118 @@
+{
+  "name": "LaunchTestResult",
+  "type": "object",
+  "properties": {
+    "launch_id": {
+      "type": "string"
+    },
+    "business_profile_id": {
+      "type": "string"
+    },
+    "owner_user_id": {
+      "type": "string"
+    },
+    "checklist_id": {
+      "type": "string"
+    },
+    "step_id": {
+      "type": "string"
+    },
+    "task_id": {
+      "type": "string"
+    },
+    "connection_id": {
+      "type": "string"
+    },
+    "what_was_tested": {
+      "type": "string"
+    },
+    "expected_result": {
+      "type": "string"
+    },
+    "tested_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "tested_by": {
+      "type": "string"
+    },
+    "result": {
+      "type": "string",
+      "enum": [
+        "passed",
+        "failed",
+        "not_completed"
+      ],
+      "default": "not_completed"
+    },
+    "actual_result": {
+      "type": "string"
+    },
+    "evidence_file_uri": {
+      "type": "string",
+      "title": "Private evidence file URI"
+    },
+    "evidence_file_name": {
+      "type": "string"
+    },
+    "evidence_link": {
+      "type": "string"
+    },
+    "issue_discovered": {
+      "type": "string"
+    },
+    "next_action": {
+      "type": "string"
+    },
+    "reviewed_by": {
+      "type": "string"
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "supersedes_id": {
+      "type": "string",
+      "title": "Previous result this retest supersedes"
+    },
+    "sequence": {
+      "type": "number",
+      "default": 1
+    }
+  },
+  "required": [
+    "launch_id",
+    "business_profile_id",
+    "what_was_tested",
+    "result"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.owner_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

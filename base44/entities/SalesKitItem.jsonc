@@ -1,0 +1,113 @@
+{
+  "name": "SalesKitItem",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "offer",
+        "demo",
+        "asset"
+      ],
+      "title": "Kit item type"
+    },
+    "title": {
+      "type": "string",
+      "title": "Title"
+    },
+    "summary": {
+      "type": "string",
+      "title": "Short summary"
+    },
+    "details": {
+      "type": "string",
+      "title": "Long-form details"
+    },
+    "setup_amount": {
+      "type": "number",
+      "title": "One-time setup amount (optional)"
+    },
+    "monthly_amount": {
+      "type": "number",
+      "title": "Recurring monthly amount (optional)"
+    },
+    "terms_note": {
+      "type": "string",
+      "title": "Terms note"
+    },
+    "url": {
+      "type": "string",
+      "title": "Reference URL"
+    },
+    "version": {
+      "type": "string",
+      "title": "Version"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "approved",
+        "retired"
+      ],
+      "default": "draft",
+      "title": "Approval status"
+    },
+    "approved_by": {
+      "type": "string",
+      "title": "Approved by (user id)"
+    },
+    "approved_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Approved at"
+    },
+    "sort_order": {
+      "type": "number",
+      "default": 0,
+      "title": "Display sort order"
+    }
+  },
+  "required": [
+    "kind",
+    "title"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "$and": [
+            {
+              "user_condition": {
+                "role": "sales_closer"
+              }
+            },
+            {
+              "data.status": "approved"
+            }
+          ]
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
