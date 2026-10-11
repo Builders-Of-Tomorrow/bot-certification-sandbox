@@ -1,21 +1,18 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Bell, AlertTriangle, ShieldAlert, TrendingUp } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { computeNewNotifications } from "@/lib/taskLimits";
 import { useClient } from "@/lib/ClientContext";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
+import ResponsiveHeaderPanel from "@/components/bot/ResponsiveHeaderPanel";
 import { cn } from "@/lib/utils";
 
 export default function NotificationsBell() {
   const [notifications, setNotifications] = useState([]);
   const [open, setOpen] = useState(false);
   const [syncing, setSyncing] = useState(true);
-  const ref = useRef(null);
   const navigate = useNavigate();
   const { selectedProfileId } = useClient();
-  const isMobile = useIsMobile();
 
   useEffect(() => {
     let active = true;
@@ -62,14 +59,7 @@ export default function NotificationsBell() {
     return () => { active = false; };
   }, [selectedProfileId]);
 
-  useEffect(() => {
-    if (isMobile) return; // Drawer handles its own dismiss
-    const onClick = (e) => {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
-    };
-    document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
-  }, [isMobile]);
+
 
   const unread = notifications.filter((n) => !n.read);
 
@@ -94,8 +84,8 @@ export default function NotificationsBell() {
 
   const trigger = (
     <button
-      onClick={() => setOpen((o) => !o)}
-      className="relative inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 text-muted-foreground transition-colors hover:text-foreground"
+      type="button"
+      className="bot-header-action relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/10 text-muted-foreground transition-colors hover:text-foreground"
       aria-label="Alerts"
     >
       <Bell className="h-4 w-4" />
@@ -108,8 +98,8 @@ export default function NotificationsBell() {
   );
 
   const header = (
-    <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-      <p className="font-heading text-sm font-semibold">Notifications</p>
+    <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
+      <p className="font-heading text-sm font-semibold">Recent alerts</p>
       {unread.length > 0 && (
         <button onClick={markAllRead} className="inline-flex min-h-[44px] items-center px-1 text-[11px] text-gold hover:underline">Mark all read</button>
       )}
@@ -144,7 +134,7 @@ export default function NotificationsBell() {
             <AlertTriangle className="h-3.5 w-3.5" />
           )}
         </div>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
           <p className="text-xs font-medium leading-snug">{n.title}</p>
           <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">{n.message}</p>
         </div>
@@ -156,34 +146,10 @@ export default function NotificationsBell() {
     </div>
   );
 
-  if (isMobile) {
-    return (
-      <>
-        {trigger}
-        <Drawer open={open} onOpenChange={setOpen}>
-          <DrawerContent className="max-h-[82dvh]">
-            <DrawerHeader className="pb-2">
-              <DrawerTitle>Notifications</DrawerTitle>
-            </DrawerHeader>
-            <div className="bot-scrollbar max-h-[70dvh] overflow-y-auto pb-[calc(1rem+env(safe-area-inset-bottom))]">
-              {header}
-              {list}
-            </div>
-          </DrawerContent>
-        </Drawer>
-      </>
-    );
-  }
-
   return (
-    <div className="relative" ref={ref}>
-      {trigger}
-      {open && (
-        <div className="absolute right-0 top-11 z-50 w-80 max-w-[calc(100vw-2rem)] bot-card overflow-hidden">
-          {header}
-          <div className="max-h-80 overflow-y-auto bot-scrollbar">{list}</div>
-        </div>
-      )}
-    </div>
+    <ResponsiveHeaderPanel open={open} onOpenChange={setOpen} trigger={trigger} title="Notifications">
+      {header}
+      {list}
+    </ResponsiveHeaderPanel>
   );
 }
