@@ -40,6 +40,9 @@ async function getConnector(base44, name) {
   }
 }
 
+// Clone-only certification quarantine. Request fields cannot enable external writes.
+const QUARANTINE_EXTERNAL_WRITES = true;
+
 export default async function(req) {
   let base44 = null;
   let lockedTaskId = null;
@@ -89,21 +92,6 @@ export default async function(req) {
       return await blockExecution(`Task must be in approved status before execution. Current status: ${task.status || 'unknown'}.`, 409);
     }
 
-    const executionKey = String(body.idempotency_key || `approval:${approval.id}:task:${task.id}`);
-    if (task.execution_running && task.execution_started_at) {
-      const ageMs = Date.now() - new Date(task.execution_started_at).getTime();
-      if (ageMs < 5 * 60 * 1000) return Response.json({ error: 'This task is already executing.' }, { status: 429 });
-    }
-    if (task.execution_idempotency_key === executionKey && task.proof_entry_id) {
-      return Response.json({ ok: true, already_done: true, proof_entry_id: task.proof_entry_id });
-    }
-    await base44.asServiceRole.entities.AITask.update(task.id, {
-      execution_running: true,
-      execution_started_at: new Date().toISOString(),
-      execution_idempotency_key: executionKey
-    });
-    lockedTaskId = task.id;
-
     let channel = null;
     let payload = {};
     try {
@@ -118,6 +106,25 @@ export default async function(req) {
       else if (tools.includes('crm') || tools.includes('lead')) channel = 'lead';
     }
     if (!channel) return await blockExecution('No executable channel for this task.', 422);
+
+    if (QUARANTINE_EXTERNAL_WRITES && channel !== "lead") {
+      return Response.json({ error: "External actions are disabled in the certification sandbox.", code: "SANDBOX_EXTERNAL_ACTION_BLOCKED" }, { status: 423 });
+    }
+
+    const executionKey = String(body.idempotency_key || `approval:${approval.id}:task:${task.id}`);
+    if (task.execution_running && task.execution_started_at) {
+      const ageMs = Date.now() - new Date(task.execution_started_at).getTime();
+      if (ageMs < 5 * 60 * 1000) return Response.json({ error: 'This task is already executing.' }, { status: 429 });
+    }
+    if (task.execution_idempotency_key === executionKey && task.proof_entry_id) {
+      return Response.json({ ok: true, already_done: true, proof_entry_id: task.proof_entry_id });
+    }
+    await base44.asServiceRole.entities.AITask.update(task.id, {
+      execution_running: true,
+      execution_started_at: new Date().toISOString(),
+      execution_idempotency_key: executionKey
+    });
+    lockedTaskId = task.id;
 
     // Enforce TrustProfile per-task limits (allowed_spend, max_risk_score,
     // allowed_actions, prohibited_actions).
