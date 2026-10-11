@@ -23,60 +23,6 @@ function Shell() {
     setPaused(!!selectedProfile?.automation_paused);
   }, [selectedProfile]);
 
-  // Google Ads gtag — index.html already loads gtag.js (GA4). Wrap the existing
-  // gtag with an iframe relay (for the preview) and add the Google Ads config.
-  useEffect(() => {
-    if (typeof window === 'undefined' || window.__gads_loaded) return;
-    window.__gads_loaded = true;
-    const inIframe = (() => { try { return window.self !== window.top; } catch { return true; } })();
-    const originalGtag = window.gtag;
-    window.gtag = function gtag() {
-      if (originalGtag) originalGtag.apply(null, arguments);
-      if (inIframe) {
-        try {
-          const args = Array.prototype.slice.call(arguments);
-          const cmd = args[0];
-          window.parent.postMessage({
-            type: 'base44_gtag_event',
-            event: {
-              source: 'gtag',
-              timestamp: new Date().toLocaleTimeString(),
-              command: cmd,
-              params: args.slice(1),
-              type: cmd === 'event' ? (args[1] || 'event') : cmd,
-            },
-          }, '*');
-        } catch (_e) { /* relay must not break gtag */ }
-      }
-    };
-    window.gtag('config', 'AW-18468502173', { send_page_view: false });
-  }, []);
-
-  // Google Ads SIGNUP conversion — fires once per brand-new signup.
-  useEffect(() => {
-    if (typeof window === 'undefined' || !user || !user.id) return;
-    const createdDate = String(user.created_date || '');
-    const createdDateUtc = /(?:Z|[+-]\d{2}:?\d{2})$/.test(createdDate)
-      ? createdDate
-      : createdDate + 'Z';
-    const createdAtMs = Date.parse(createdDateUtc);
-    const isNewSignup = Number.isFinite(createdAtMs) &&
-      Date.now() - createdAtMs < 24 * 60 * 60 * 1000;
-    const key = '_aw_signup_fired_AW-18468502173/NQBECO-9xoEdEJ31u-ZE_' + user.id;
-    if (!isNewSignup || localStorage.getItem(key)) return;
-    let tries = 0;
-    const fire = () => {
-      if (!window.gtag) { if (tries++ < 20) setTimeout(fire, 250); return; }
-      if (localStorage.getItem(key)) return;
-      localStorage.setItem(key, '1');
-      window.gtag('event', 'conversion', {
-        send_to: 'AW-18468502173/NQBECO-9xoEdEJ31u-ZE',
-        transaction_id: user.id,
-      });
-    };
-    fire();
-  }, [user]);
-
   // Sales Closers are confined to their own workspace (/sales). Any admin
   // route redirects them before the client-status screens render — they
   // never see the Control Center, Safety Center, Trust/Autonomy, or any
