@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useId } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Popover from "@radix-ui/react-popover";
 import { X } from "lucide-react";
@@ -11,8 +11,8 @@ function useVisibleViewport() {
     const update = () => setBounds(viewport ? {
       "--bot-visible-height": viewport.height + "px",
       "--bot-visible-width": viewport.width + "px",
-      "--bot-visible-top": viewport.offsetTop + "px",
-      "--bot-visible-left": viewport.offsetLeft + "px",
+      "--bot-visible-top": Math.max(0, viewport.offsetTop) + "px",
+      "--bot-visible-left": Math.max(0, viewport.offsetLeft) + "px",
     } : {});
     update();
     viewport?.addEventListener("resize", update);
@@ -35,6 +35,15 @@ export default function ResponsiveHeaderPanel({
   const compact = useCompactHeader();
   const viewport = useVisibleViewport();
   const triggerRef = useRef(null);
+  const panelId = useId();
+  useEffect(() => {
+    const closeOtherPanel = (event) => { if (event.detail !== panelId) onOpenChange(false); };
+    window.addEventListener("bot-header-panel-open", closeOtherPanel);
+    return () => window.removeEventListener("bot-header-panel-open", closeOtherPanel);
+  }, [panelId, onOpenChange]);
+  useEffect(() => {
+    if (open) window.dispatchEvent(new CustomEvent("bot-header-panel-open", { detail: panelId }));
+  }, [open, panelId]);
   const restoreFocus = (event) => {
     event.preventDefault();
     triggerRef.current?.focus({ preventScroll: true });
