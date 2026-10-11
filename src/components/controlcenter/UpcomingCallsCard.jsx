@@ -4,6 +4,9 @@ import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { PhoneCall, ArrowRight, Video } from "lucide-react";
 
+// Clone-only quarantine: never enable through browser or request parameters.
+const CALENDAR_REQUESTS_ENABLED = false;
+
 function formatWhen(iso) {
   if (!iso) return "";
   const d = new Date(iso);
@@ -20,7 +23,7 @@ function formatWhen(iso) {
 
 export default function UpcomingCallsCard() {
   const { user, isAuthenticated, isLoadingAuth, authChecked } = useAuth();
-  const canReadCalendar = !!(authChecked && isAuthenticated && !isLoadingAuth && user?.id && user.role === "admin");
+  const canReadCalendar = CALENDAR_REQUESTS_ENABLED && !!(authChecked && isAuthenticated && !isLoadingAuth && user?.id && user.role === "admin");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [events, setEvents] = useState([]);
@@ -70,8 +73,8 @@ export default function UpcomingCallsCard() {
       loading={visibleLoading}
       error={visibleError}
       empty={!visibleLoading && !visibleError && visibleEvents.length === 0}
-      emptyTitle={canReadCalendar ? "No upcoming calls" : "No calendar connected"}
-      emptyDescription={canReadCalendar ? "Book follow-up calls from a lead sheet to see them here." : "Upcoming calls will appear when a calendar is connected for your workspace."}
+      emptyTitle={!CALENDAR_REQUESTS_ENABLED ? "Calendar paused" : canReadCalendar ? "No upcoming calls" : "No calendar connected"}
+      emptyDescription={!CALENDAR_REQUESTS_ENABLED ? "Calendar requests are disabled in this certification sandbox." : canReadCalendar ? "Book follow-up calls from a lead sheet to see them here." : "Upcoming calls will appear when a calendar is connected for your workspace."}
       summary={canReadCalendar ? (
         <div className="flex items-end gap-2">
           <span className="font-heading text-2xl font-bold text-gold">{visibleEvents.length}</span>
