@@ -110,7 +110,7 @@ function Shell() {
               >
                 <span className="h-2 w-2 rounded-full bg-gold" />
                 <span className="min-w-0 flex-1 truncate font-medium">{p.business_name}</span>
-                <span className="text-[11px] text-muted-foreground">{p.industry || ""}</span>
+                <span className="max-w-[40%] min-w-0 truncate text-[11px] text-muted-foreground" title={p.industry}>{p.industry || ""}</span>
               </button>
             ))}
           </div>
