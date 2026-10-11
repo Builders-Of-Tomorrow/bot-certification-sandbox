@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useLayoutEffect } from "react";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import { ShieldAlert, Plug, Settings as SettingsIcon, MoreHorizontal } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -6,7 +6,7 @@ import { MODULE_REGISTRY, REQUIRED_CORE_MODULE_IDS, ALWAYS_AVAILABLE_NAV_MODULE_
 import { useClient, useTabMemory, tabForPath } from "@/lib/ClientContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
+import ResponsiveHeaderPanel from "@/components/bot/ResponsiveHeaderPanel";
 
 // Mobile priority for the bottom bar — most-used executive destinations first.
 const MOBILE_PRIORITY = [
@@ -21,7 +21,6 @@ const MOBILE_PRIORITY = [
 
 // Maximum visible tabs (including the More tab) so the bar stays touch-friendly.
 // Arrangement: [Control Center, top 3 enabled optional, More].
-const MAX_VISIBLE = 5;
 
 function TabLink({ to, end, icon: Icon, label, activeColor = "text-gold", animate, id, rememberedRoute, clearTabRoute }) {
   const navigate = useNavigate();
@@ -49,10 +48,11 @@ function TabLink({ to, end, icon: Icon, label, activeColor = "text-gold", animat
     <NavLink
       to={to}
       end={end}
+      aria-label={label}
       onClick={handleClick}
       className={({ isActive }) =>
         cn(
-          "relative flex min-h-[44px] flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] font-medium transition-colors",
+          "relative flex min-h-[44px] min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] font-medium transition-colors",
           isActive ? activeColor : "text-muted-foreground"
         )
       }
@@ -67,7 +67,7 @@ function TabLink({ to, end, icon: Icon, label, activeColor = "text-gold", animat
             />
           )}
           <Icon className="h-5 w-5 select-none" aria-hidden="true" />
-          <span className="bot-tabbar-label select-none truncate leading-none">{label}</span>
+          <span className="bot-tabbar-label max-w-full select-none truncate leading-none">{label}</span>
         </>
       )}
     </NavLink>
@@ -89,12 +89,12 @@ function MoreTab({ entries, animate }) {
 
   return (
     <>
+      <ResponsiveHeaderPanel open={open} onOpenChange={setOpen} title="More destinations" trigger={(
       <button
         type="button"
-        onClick={() => setOpen(true)}
         aria-label="More destinations"
         className={cn(
-          "relative flex min-h-[44px] flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] font-medium transition-colors",
+          "relative flex min-h-[44px] min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] font-medium transition-colors",
           ownsCurrent ? "text-gold" : "text-muted-foreground"
         )}
       >
@@ -106,15 +106,9 @@ function MoreTab({ entries, animate }) {
           />
         )}
         <MoreHorizontal className="h-5 w-5 select-none" aria-hidden="true" />
-        <span className="bot-tabbar-label select-none truncate leading-none">More</span>
+        <span className="bot-tabbar-label max-w-full select-none truncate leading-none">More</span>
       </button>
-
-      <Drawer open={open} onOpenChange={setOpen}>
-        <DrawerContent className="max-h-[82dvh]">
-          <DrawerHeader className="pb-2">
-            <DrawerTitle>More destinations</DrawerTitle>
-          </DrawerHeader>
-          <div className="bot-scrollbar max-h-[70dvh] overflow-y-auto px-2 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+      )}>
             <ul>
               {entries.map(({ id, label, route, icon: Icon }) => (
                 <li key={id}>
@@ -124,14 +118,12 @@ function MoreTab({ entries, animate }) {
                     className="flex min-h-[48px] w-full items-center gap-3 rounded-md px-3 py-3 text-left text-sm transition-colors hover:bg-white/5"
                   >
                     <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-                    <span className="font-medium">{label}</span>
+                    <span className="min-w-0 flex-1 [overflow-wrap:anywhere] font-medium">{label}</span>
                   </button>
                 </li>
               ))}
             </ul>
-          </div>
-        </DrawerContent>
-      </Drawer>
+      </ResponsiveHeaderPanel>
     </>
   );
 }
@@ -149,10 +141,10 @@ export default function MobileTabBar() {
 
   // Reserve slots for Control Center and More. The remaining 3 slots hold the
   // top enabled optional destinations (4 visible tabs + More).
-  const reserved = 2;
-  const optionalSlots = Math.max(0, MAX_VISIBLE - reserved);
-  const visibleOptional = optional.slice(0, optionalSlots);
-  const hiddenOptional = optional.slice(optionalSlots);
+  // Keep the requested five destinations stable; module settings and backend
+  // permissions are unchanged. Other enabled destinations remain under More.
+  const visibleOptional = ["missions", "opportunity_radar", "approvals"].map((id) => MODULE_REGISTRY[id]);
+  const hiddenOptional = optional.filter(({ id }) => !visibleOptional.some((tab) => tab.id === id));
 
   const settingsTab = { id: "settings", label: "Settings", route: "/settings", icon: SettingsIcon };
 
@@ -164,12 +156,26 @@ export default function MobileTabBar() {
     { id: "connect", label: "Connect", route: "/connect", icon: Plug },
     { id: "safety", label: "Action Center", route: "/safety", icon: ShieldAlert },
   ];
-  const hasMore = moreEntries.length > 0;
 
   const tabs = [...core, ...visibleOptional];
+  const navRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const node = navRef.current;
+      if (!node) return;
+      const inset = parseFloat(getComputedStyle(node).paddingBottom) || 0;
+      document.documentElement.style.setProperty("--bot-nav-measured-height", Math.max(0, node.getBoundingClientRect().height - inset) + "px");
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(navRef.current);
+    return () => { observer.disconnect(); document.documentElement.style.removeProperty("--bot-nav-measured-height"); };
+  }, []);
 
   return (
     <nav
+      ref={navRef}
       aria-label="Primary"
       className="bot-tabbar select-none fixed inset-x-0 bottom-0 z-30 flex items-stretch border-t border-border bg-sidebar/95 backdrop-blur-md lg:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
@@ -180,14 +186,14 @@ export default function MobileTabBar() {
           to={route}
           end={route === "/"}
           icon={Icon}
-          label={label.split(" ")[0]}
+          label={id === "executive" ? "Control" : label}
           animate={animate}
           id={id}
           rememberedRoute={rememberedRoute}
           clearTabRoute={clearTabRoute}
         />
       ))}
-      {hasMore && <MoreTab entries={moreEntries} animate={animate} />}
+      <MoreTab entries={moreEntries} animate={animate} />
     </nav>
   );
 }
