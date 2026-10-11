@@ -7,13 +7,34 @@
       "maxLength": 1000
     },
     "owner_user_id": {
-      "type": "string"
+      "type": "string",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "business_profile_id": {
-      "type": "string"
+      "type": "string",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "business_name": {
-      "type": "string"
+      "type": "string",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "industry": {
       "type": "string"
@@ -57,7 +78,14 @@
         "weekly_report",
         "business_twin",
         "approvals"
-      ]
+      ],
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "brand_name": {
       "type": "string"
@@ -85,11 +113,25 @@
         "ready_for_review",
         "complete"
       ],
-      "default": "draft"
+      "default": "draft",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "onboarding_step": {
       "type": "number",
-      "default": 1
+      "default": 1,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "launch_status": {
       "type": "string",
@@ -100,32 +142,81 @@
         "ready",
         "launched"
       ],
-      "default": "not_started"
+      "default": "not_started",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "configuration_version": {
       "type": "string",
-      "default": "1.0"
+      "default": "1.0",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "created_from_template": {
       "type": "boolean",
-      "default": true
+      "default": true,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "template_id": {
       "type": "string",
-      "title": "Clean Client Template this config was built from"
+      "title": "Clean Client Template this config was built from",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "template_version": {
       "type": "string",
-      "title": "Version of the template at creation time"
+      "title": "Version of the template at creation time",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "template_content_hash": {
       "type": "string",
-      "title": "djb2 hash of the template content at creation time \u2014 tamper detection for template_provenance"
+      "title": "djb2 hash of the template content at creation time \u2014 tamper detection for template_provenance",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "wizard_idempotency_key": {
       "type": "string",
       "title": "Stable key used by the Client Setup Wizard to dedupe a retry/refresh against a lost response",
-      "maxLength": 100
+      "maxLength": 100,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     }
   },
   "required": [
@@ -136,38 +227,37 @@
     "read": {
       "$or": [
         {
-          "data.owner_user_id": "{{user.id}}"
-        },
-        {
           "user_condition": {
             "role": "admin"
           }
+        },
+        {
+          "$and": [
+            {
+              "data.owner_user_id": "{{user.id}}"
+            },
+            {
+              "$nor": [
+                {
+                  "user_condition": {
+                    "role": "sales_closer"
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "create": {
-      "$or": [
-        {
-          "data.owner_user_id": "{{user.id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "update": {
-      "$or": [
-        {
-          "data.owner_user_id": "{{user.id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "delete": {
       "user_condition": {
