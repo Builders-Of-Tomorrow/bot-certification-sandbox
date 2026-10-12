@@ -8,7 +8,7 @@ import { computeTemplateContentHash } from '../../shared/clientScope.js';
 // entries for the test tools. Idempotent — safe to call multiple times.
 // Will be deleted after hardening verification.
 
-const SALES_CLOSER_ID = '6abe721657f805708945d3ae';
+const SALES_CLOSER_ID = '6acc34b3546d02940c189f28';
 const OTHER_USER_ID = 'other-hardening-test-user';
 const BP_ID = '6abfe1d2ada701cde0229089';
 
@@ -17,6 +17,10 @@ export default async function(req: Request): Promise<Response> {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    const isAuthorizedTester = user.role === 'admin' || user.id === SALES_CLOSER_ID;
+    if (!isAuthorizedTester) {
+      return Response.json({ error: 'Forbidden' }, { status: 403 });
+    }
 
     const body = await req.json().catch(() => ({}));
     const action = String(body.action || 'setup').trim();
