@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Loader2, Play, Lock, AlertTriangle } from "lucide-react";
+import ClientOwnerIsolationCheck from "@/components/testing/ClientOwnerIsolationCheck";
 
 const ALLOWED_USER_IDS = ["6acc34b3546d02940c189f28"];
 
@@ -113,7 +114,9 @@ export default function HardeningCheck() {
   const ranRef = useRef(false);
 
   const isAdmin = user?.role === "admin";
-  const isSalesCloser = ALLOWED_USER_IDS.includes(user?.id);
+  const isAuthorizedTester = ALLOWED_USER_IDS.includes(user?.id);
+  const isSalesCloser = isAuthorizedTester && user?.role === "sales_closer";
+  const isClientOwnerTester = isAuthorizedTester && user?.role === "user";
   const allowed = isAdmin || isSalesCloser;
 
   useEffect(() => {
@@ -290,6 +293,8 @@ export default function HardeningCheck() {
       </div>
     );
   }
+
+  if (isClientOwnerTester) return <ClientOwnerIsolationCheck user={user} />;
 
   if (!allowed) {
     return (
