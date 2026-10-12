@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { assertRecordClientScope } from '../../shared/clientScope.js';
 
-// Pipeline stage ordering — used to ensure a successful commitment only ever
+// Pipeline stage ordering — used to ensure a successful commitment only ever 
 // ADVANCES a lead, never regresses it, and never touches a terminal lead.
 const STATUS_ORDER: Record<string, number> = {
   new_lead: 0, qualified: 1, ready_to_call: 2, contacted: 3,
