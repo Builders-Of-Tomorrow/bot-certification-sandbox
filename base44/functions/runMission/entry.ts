@@ -2,7 +2,13 @@ import { assertOwner, assertMissionApproval } from '../../shared/fieldSecurity.j
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { CAT_CAP, RISK_SCORE, channelFor, isValidDraft } from '../../shared/missionPlan.js';
 
+// Clone-only certification quarantine. Request fields cannot enable external services.
+const QUARANTINE_EXTERNAL_SERVICES = true;
+
 export default async function(req) {
+  if (QUARANTINE_EXTERNAL_SERVICES) {
+    return Response.json({ error: "External services are disabled in the certification sandbox.", code: "SANDBOX_EXTERNAL_SERVICE_BLOCKED" }, { status: 423 });
+  }
   let base44 = null;
   let lockedMissionId = null;
   try {
