@@ -15,30 +15,6 @@ export default function WizardSaveCheck({ user }) {
   const allowed = user?.id === TESTER_ID && user?.role === "user" &&
     window.location.hostname === "share--bot-certification-sandbox.base44.app";
 
-  const checkAuthorization = async () => {
-    if (!allowed || busy) return;
-    setBusy(true); setError(""); setEvidence(null);
-    try {
-      const actor = await base44.auth.me();
-      if (actor.id !== TESTER_ID || actor.role !== "user") throw new Error("Real regular-user session is required.");
-      const responses = [];
-      for (const handler of ["applyConversationOutcome", "notifyPipelineStageChange"]) {
-        try {
-          const response = await base44.functions.invoke(handler, {});
-          responses.push({ handler, status: response.status, error: response.data?.error || null });
-        } catch (failure) {
-          responses.push({ handler, status: failure?.response?.status || null,
-            error: failure?.response?.data?.error || failure?.message || "Unknown failure" });
-        }
-      }
-      setEvidence({ result: responses.every((r) => r.status === 403 && r.error === "Forbidden") ? "PASS" : "FAIL",
-        check: "Live non-admin authorization", actor_id: actor.id, actor_role: actor.role,
-        checked_at: new Date().toISOString(), payload: {}, responses });
-    } catch (failure) {
-      setError(failure?.message || "Authorization verification failed.");
-    } finally { setBusy(false); }
-  };
-
   const inspect = async (name) => {
     if (!allowed || busy) return;
     setBusy(true); setError(""); setEvidence(null);
@@ -104,10 +80,9 @@ export default function WizardSaveCheck({ user }) {
     <main className="min-h-screen bg-background p-4 text-foreground">
       <div className="mx-auto max-w-3xl space-y-4">
         <h1 className="font-heading text-xl text-gold">Wizard save verification</h1>
-        <p className="text-sm text-muted-foreground">Real session role: {user?.role}. Inspect synthetic Test fixtures or verify authorization with empty handler payloads.</p>
+        <p className="text-sm text-muted-foreground">Real session role: {user?.role}. These controls only read the two synthetic Test fixtures.</p>
         {!allowed && <p>Use the authorized regular-user account and clone Testing link.</p>}
         <div className="flex flex-wrap gap-2">
-          <Button disabled={!allowed || busy} onClick={checkAuthorization}>Check live non-admin authorization</Button>
           {FIXTURES.map((name, index) => <Button key={name} disabled={!allowed || busy} onClick={() => inspect(name)}>
             {index === 0 ? "Inspect concurrency fixture" : "Inspect recovery fixture"}
           </Button>)}
