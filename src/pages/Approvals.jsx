@@ -44,12 +44,24 @@ export default function Approvals() {
   const approveAndExecute = async (approval) => {
     setBusy(approval.id); setError("");
     try {
+      const decision = await base44.functions.invoke("decideApproval", {
+        approval_id: approval.id,
+        decision: "approved",
+      });
+      if (decision?.data?.error) throw new Error(decision.data.error);
+      if (decision?.data?.ok !== true ||
+          decision?.data?.approval?.id !== approval.id ||
+          decision?.data?.approval?.status !== "approved") {
+        throw new Error("Approval was not confirmed. Reload and review its current status.");
+      }
       const res = await base44.functions.invoke("executeTask", { approval_id: approval.id });
       if (res?.data?.error) throw new Error(res.data.error);
-      await load();
     } catch (e) {
       setError(e?.response?.data?.error || e?.message || "The approved action could not execute.");
-    } finally { setBusy(null); }
+    } finally {
+      await load();
+      setBusy(null);
+    }
   };
 
   if (loading) return <div className="flex h-64 items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-gold" /></div>;
