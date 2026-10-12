@@ -401,7 +401,8 @@ test("the actual wizard recovers a saved configuration after its response is los
 
   const reload = wizardHarness(sdk, first.storage);
   reload.render(); reload.commit(); await tick(); reload.render(); reload.commit();
-  assert.match(reload.text(), /Step 7 of 7/);
+  assert.equal(JSON.parse(reload.storage.local.get("bot_wizard_draft:" + user.id)).step, 6);
+  assert.match(reload.text(), /Review.*Lost Response Shop.*Create Client Foundation/);
   assert.equal(reload.storage.local.get("bot_wizard_idemkey:" + user.id), retryKey);
   await reload.click("Create Client Foundation");
   assert.match(reload.text(), /Client foundation created/);
