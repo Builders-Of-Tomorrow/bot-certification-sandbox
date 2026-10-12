@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
-import { discardWizardConfigurationResponseForCertification } from "@/lib/wizardCertificationFault";
 import { findCompletedClientFoundation, findOwnedClientConfiguration, readCompletedClientFoundation, verifyClientFoundation } from "@/lib/clientSetupRecovery";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -335,7 +334,6 @@ export default function ClientSetupWizard({ onComplete }) {
         ...normalized,
       });
       if (saveRes?.data?.error) throw new Error(saveRes.data.error);
-      discardWizardConfigurationResponseForCertification(user, form.business_name.trim());
       let configuration = saveRes?.data?.configuration;
       if (!configuration?.id) throw new Error("Could not save client configuration.");
 
