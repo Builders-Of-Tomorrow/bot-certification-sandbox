@@ -3,6 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Loader2, Play, Lock, AlertTriangle } from "lucide-react";
 import ClientOwnerIsolationCheck from "@/components/testing/ClientOwnerIsolationCheck";
+import WizardSaveCheck from "@/components/testing/WizardSaveCheck";
 
 const ALLOWED_USER_IDS = ["6acc34b3546d02940c189f28"];
 
@@ -294,7 +295,10 @@ export default function HardeningCheck() {
     );
   }
 
-  if (isClientOwnerTester) return <ClientOwnerIsolationCheck user={user} />;
+  if (isClientOwnerTester) {
+    if (new URLSearchParams(window.location.search).get("wizard_save_check") === "1") return <WizardSaveCheck user={user} />;
+    return <ClientOwnerIsolationCheck user={user} />;
+  }
 
   if (!allowed) {
     return (
