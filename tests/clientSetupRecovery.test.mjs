@@ -321,6 +321,104 @@ test("an explicit blank new-business draft survives a reload without recovering 
   assert.doesNotMatch(reload.text(), /Your business is already set up/);
   assert.equal(sdk.getWrites(), 0);
 });
+test("the actual wizard recovers a saved configuration after its response is lost and the page reloads", async () => {
+  let savedConfig = null;
+  let savedProfile = null;
+  let configCreates = 0;
+  let profileCreates = 0;
+  let discardFirstSave = true;
+  let invocationCount = 0;
+  const clone = (value) => value ? structuredClone(value) : null;
+  const sdk = {
+    auth: { me: async () => user },
+    entities: {
+      ClientConfiguration: {
+        filter: async (query) => {
+          if (!savedConfig) return [];
+          const matches = Object.entries(query).every(([key, value]) =>
+            value && typeof value === "object" && "$in" in value
+              ? value.$in.includes(savedConfig[key])
+              : savedConfig[key] === value
+          );
+          return matches ? [clone(savedConfig)] : [];
+        },
+        get: async (id) => {
+          if (!savedConfig || savedConfig.id !== id) throw Object.assign(new Error("not found"), { status: 404 });
+          return clone(savedConfig);
+        },
+      },
+      BusinessProfile: {
+        get: async (id) => {
+          if (!savedProfile || savedProfile.id !== id) throw Object.assign(new Error("not found"), { status: 404 });
+          return clone(savedProfile);
+        },
+      },
+    },
+    functions: {
+      invoke: async (name, body) => {
+        invocationCount++;
+        if (name === "saveClientConfiguration") {
+          if (!savedConfig) {
+            configCreates++;
+            savedConfig = { ...structuredClone(body), id: "lost-response-config", owner_user_id: user.id, wizard_idempotency_key: body.idempotency_key };
+          } else {
+            assert.equal(body.configuration_id, savedConfig.id);
+            Object.assign(savedConfig, structuredClone(body));
+          }
+          if (discardFirstSave) {
+            discardFirstSave = false;
+            throw new Error("Simulated configuration response loss");
+          }
+          return { data: { ok: true, configuration: clone(savedConfig) } };
+        }
+        if (name === "setupBusinessTwin") {
+          assert.equal(body.client_configuration_id, savedConfig.id);
+          if (!savedProfile) {
+            profileCreates++;
+            savedProfile = { id: "recovered-twin", created_by_id: user.id, business_name: body.business_name, client_configuration_id: savedConfig.id };
+          }
+          savedConfig.business_profile_id = savedProfile.id;
+          return { data: { ok: true, profile: clone(savedProfile) } };
+        }
+        if (name === "opportunityEngine") return { data: { ok: true, created: 0 } };
+        throw new Error("Unexpected function " + name);
+      },
+    },
+  };
+  const first = wizardHarness(sdk);
+  first.render(); first.commit(); await tick(); first.render(); first.commit();
+  first.change("Business name", "Lost Response Shop");
+  await first.click("Next");
+  first.choose("Repetitive admin"); await first.click("Next");
+  first.choose("Save owner time"); await first.click("Next");
+  await first.click("Next"); await first.click("Next"); await first.click("Next");
+  await first.click("Create Client Foundation");
+  assert.match(first.text(), /Simulated configuration response loss/);
+  assert.equal(configCreates, 1);
+  assert.equal(profileCreates, 0);
+  assert.equal(first.storage.local.has("bot_wizard_config_id:" + user.id), false);
+  const retryKey = first.storage.local.get("bot_wizard_idemkey:" + user.id);
+
+  const reload = wizardHarness(sdk, first.storage);
+  reload.render(); reload.commit(); await tick(); reload.render(); reload.commit();
+  assert.match(reload.text(), /Step 7 of 7/);
+  assert.equal(reload.storage.local.get("bot_wizard_idemkey:" + user.id), retryKey);
+  await reload.click("Create Client Foundation");
+  assert.match(reload.text(), /Client foundation created/);
+  assert.match(reload.text(), /lost-response-config/);
+  assert.match(reload.text(), /recovered-twin/);
+  assert.equal(configCreates, 1);
+  assert.equal(profileCreates, 1);
+  assert.equal(savedConfig.setup_status, "ready_for_review");
+  assert.equal(verifyClientFoundation(user, savedConfig, savedProfile), true);
+
+  const writesBefore = invocationCount;
+  const completedReload = wizardHarness(sdk, reload.storage);
+  completedReload.render(); completedReload.commit(); await tick(); completedReload.render(); completedReload.commit();
+  assert.match(completedReload.text(), /Your business is already set up/);
+  assert.equal(invocationCount, writesBefore);
+});
+
 test("the actual wizard blocks all creation controls when saved setup cannot be read", async () => {
   const sdk = wizardSdk();
   sdk.entities.ClientConfiguration.filter = async () => { throw new Error("saved setup unavailable"); };
