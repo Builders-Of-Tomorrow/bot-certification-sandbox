@@ -38,6 +38,7 @@ export default function WizardSaveCheck({ user }) {
           created_by_id: profile.created_by_id,
           client_configuration_id: profile.client_configuration_id,
           is_sample: profile.is_sample,
+          bot_test_fixture: profile.bot_test_fixture === true,
           automation_paused: profile.automation_paused,
           trust_count: trust.length,
           distinct_capabilities: Object.keys(capabilityCounts).length,
@@ -53,8 +54,11 @@ export default function WizardSaveCheck({ user }) {
       const complete = linked && ["ready_for_review", "complete"].includes(config.setup_status) &&
         scope.trust_count === 10 && scope.distinct_capabilities === 10 &&
         scope.onboarding_mission_count === 1;
+      const fixtureSafe = scope?.bot_test_fixture === true && scope?.automation_paused === true;
       setEvidence({
-        result: complete ? "PASS" : "INCOMPLETE_OR_FAIL",
+        result: complete && fixtureSafe ? "PASS" : "INCOMPLETE_OR_FAIL",
+        foundation_result: complete ? "PASS" : "INCOMPLETE_OR_FAIL",
+        fixture_safety_result: fixtureSafe ? "PASS" : "INCOMPLETE_OR_FAIL",
         fixture: name, actor_id: actor.id, actor_role: actor.role,
         checked_at: new Date().toISOString(),
         configuration_count: configurations.length,
