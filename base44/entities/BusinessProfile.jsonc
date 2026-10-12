@@ -2,6 +2,19 @@
   "name": "BusinessProfile",
   "type": "object",
   "properties": {
+    "bot_test_fixture": {
+      "type": "boolean",
+      "default": false,
+      "description": "BOT-owned marker for an explicitly authorized synthetic certification workspace. This is not the Base44 internal is_sample field.",
+      "rls": {
+        "read": true,
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
     "description": {
       "type": "string",
       "maxLength": 1000
