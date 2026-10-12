@@ -172,6 +172,33 @@ test("invalid dependency graph cannot persist a client config", async () => {
   assert.equal(db.rows.ClientConfiguration.length, 0);
 });
 
+test("simultaneous configuration and Twin requests converge to one foundation in the mock store", async () => {
+  const db = store();
+  const configs = await Promise.all([
+    call(db, "saveClientConfiguration", input),
+    call(db, "saveClientConfiguration", input),
+  ]);
+  for (const result of configs) assert.equal(result.status, 200, JSON.stringify(result.data));
+  assert.equal(db.rows.ClientConfiguration.length, 1);
+  assert.equal(configs[0].data.configuration.id, configs[1].data.configuration.id);
+  const body = {
+    client_configuration_id: configs[0].data.configuration.id,
+    business_name: input.business_name,
+  };
+  const twins = await Promise.all([
+    call(db, "setupBusinessTwin", body),
+    call(db, "setupBusinessTwin", body),
+  ]);
+  for (const result of twins) assert.equal(result.status, 200, JSON.stringify(result.data));
+  assert.equal(twins[0].data.profile.id, twins[1].data.profile.id);
+  assert.equal(db.rows.BusinessProfile.length, 1);
+  assert.equal(db.rows.TrustProfile.length, 10);
+  assert.equal(new Set(db.rows.TrustProfile.map((row) => row.capability)).size, 10);
+  assert.equal(db.rows.Mission.length, 1);
+  assert.equal(db.rows.ClientConfiguration[0].business_profile_id, db.rows.BusinessProfile[0].id);
+  assert.equal(db.rows.BusinessProfile[0].client_configuration_id, db.rows.ClientConfiguration[0].id);
+});
+
 test("configuration save uses a stable key to avoid duplicates and retains a linked profile on retry", async () => {
   const db = store();
   const first = await call(db, "saveClientConfiguration", input);
