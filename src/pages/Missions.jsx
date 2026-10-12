@@ -26,6 +26,7 @@ export default function Missions() {
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState(null);
   const [missions, setMissions] = useState([]);
+  const [onboardingMission, setOnboardingMission] = useState(null);
   const [running, setRunning] = useState(null);
   const [outcomeMission, setOutcomeMission] = useState(null);
   const [outcome, setOutcome] = useState(EMPTY_OUTCOME);
@@ -42,9 +43,14 @@ export default function Missions() {
     try {
       const p = await getActiveBusinessProfile();
       setProfile(p);
-      if (!p) return setMissions([]);
-      const rows = await base44.entities.Mission.filter({ business_profile_id: p.id, is_sample: false }, "-created_date", 100);
-      setMissions(rows || []);
+      if (!p) { setMissions([]); setOnboardingMission(null); return; }
+      const [rows, onboarding] = await Promise.all([
+        base44.entities.Mission.filter({ business_profile_id: p.id, is_sample: false }, "-created_date", 100),
+        base44.entities.Mission.filter({ business_profile_id: p.id, name: "Complete onboarding" }, "-created_date", 1),
+      ]);
+      // Setup guidance has no execution controls and never contributes to mission metrics.
+      setOnboardingMission(onboarding?.[0] || null);
+      setMissions((rows || []).filter((m) => !isOnboardingMission(m)));
     } catch (e) {
       setError(e?.message || "Could not load missions.");
     } finally { setLoading(false); }
@@ -154,6 +160,16 @@ export default function Missions() {
         <StatTile label="Completed" value={done.length} sub={`${failed.length} failed/rolled back`} icon={Check} />
         <StatTile label="Projected net value" value={money(projectedValue)} icon={ArrowRight} />
       </div>
+
+      {onboardingMission && (
+        <section className="bot-card p-5" aria-label="Business onboarding">
+          <h2 className="font-heading text-base font-semibold">Complete your Business Twin</h2>
+          <p className="mt-2 text-sm text-muted-foreground">Your setup is saved. Add customer, sales, operating and approval details so BOT can understand your business.</p>
+          <Button asChild className="mt-4 bot-gradient-gold text-black">
+            <Link to="/business-twin">Continue onboarding</Link>
+          </Button>
+        </section>
+      )}
 
       {missions.length ? (
         <div className="space-y-4">
