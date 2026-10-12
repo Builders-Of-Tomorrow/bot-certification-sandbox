@@ -81,10 +81,16 @@ test("a completed configuration without a Twin blocks fresh setup", async () => 
 const require = createRequire(import.meta.url);
 const ts = require("typescript");
 const source = readFileSync("src/components/controlcenter/UpcomingCallsCard.jsx", "utf8");
-const compiled = ts.transpileModule(source, {
-  compilerOptions: { jsx: ts.JsxEmit.React, module: ts.ModuleKind.CommonJS, esModuleInterop: true },
-}).outputText;
-function calendarHarness(invoke) {
+function calendarHarness(invoke, { simulateCalendarOutsideQuarantine = false } = {}) {
+  // Compile an in-memory simulation only for the existing role/race tests.
+  // The default exercises the unchanged quarantine source; no file is rewritten.
+  assert.match(source, /const CALENDAR_REQUESTS_ENABLED = false;/);
+  const harnessSource = simulateCalendarOutsideQuarantine
+    ? source.replace("const CALENDAR_REQUESTS_ENABLED = false;", "const CALENDAR_REQUESTS_ENABLED = true;")
+    : source;
+  const compiled = ts.transpileModule(harnessSource, {
+    compilerOptions: { jsx: ts.JsxEmit.React, module: ts.ModuleKind.CommonJS, esModuleInterop: true },
+  }).outputText;
   let cursor = 0;
   let auth = {};
   const slots = [];
@@ -144,6 +150,22 @@ const session = (role, id = "actor-a") => ({
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 const event = { id: "private-a", summary: "Private admin meeting", start: "2026-11-01T10:00:00Z", meetLink: "https://meet.example/private", htmlLink: "https://calendar.example/private" };
 
+test("actual calendar quarantine prevents requests and hides private events for every role", async () => {
+  let calls = 0;
+  const h = calendarHarness(async () => { calls++; return { data: { events: [event] } }; });
+  for (const role of ["admin", "user", "sales_closer", "business_owner", null]) {
+    h.render(session(role));
+    h.commit();
+    await tick();
+    const html = h.render(session(role));
+    assert.match(html, /Calendar paused/);
+    assert.doesNotMatch(html, /Private admin meeting|meet.example|calendar.example/);
+  }
+  assert.equal(calls, 0);
+});
+
+// These simulations retain auth and stale-response coverage without changing
+// the live sandbox's quarantine or invoking any real services.
 test("ordinary users, closers, business owners and anonymous sessions never request the shared calendar", async () => {
   let calls = 0;
   const h = calendarHarness(async () => { calls++; return { data: { events: [event] } }; });
@@ -153,7 +175,7 @@ test("ordinary users, closers, business owners and anonymous sessions never requ
     await tick();
     const html = h.render(session(role));
     assert.doesNotMatch(html, /Private admin meeting|meet.example|calendar.example/);
-    assert.match(html, /No calendar connected/);
+    assert.match(html, /Calendar paused/);
   }
   assert.equal(calls, 0);
 });
@@ -166,7 +188,7 @@ test("authentication loading blocks calendar requests even with an old admin ide
   assert.equal(calls, 0);
 });
 test("switching away from admin hides cached event titles and URLs before effect cleanup", async () => {
-  const h = calendarHarness(async () => ({ data: { events: [event] } }));
+  const h = calendarHarness(async () => ({ data: { events: [event] } }), { simulateCalendarOutsideQuarantine: true });
   h.render(session("admin"));
   h.commit();
   await tick();
@@ -177,7 +199,7 @@ test("switching away from admin hides cached event titles and URLs before effect
 });
 test("a late admin response cannot populate a non-admin calendar card", async () => {
   let resolve;
-  const h = calendarHarness(() => new Promise((done) => { resolve = done; }));
+  const h = calendarHarness(() => new Promise((done) => { resolve = done; }), { simulateCalendarOutsideQuarantine: true });
   h.render(session("admin"));
   h.commit();
   h.render(session("user", "client-b"));
