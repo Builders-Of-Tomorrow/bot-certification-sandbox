@@ -168,20 +168,20 @@ test("actual calendar quarantine prevents requests and hides private events for 
 // the live sandbox's quarantine or invoking any real services.
 test("ordinary users, closers, business owners and anonymous sessions never request the shared calendar", async () => {
   let calls = 0;
-  const h = calendarHarness(async () => { calls++; return { data: { events: [event] } }; });
+  const h = calendarHarness(async () => { calls++; return { data: { events: [event] } }; }, { simulateCalendarOutsideQuarantine: true });
   for (const role of ["user", "sales_closer", "business_owner", null]) {
     h.render(session(role));
     h.commit();
     await tick();
     const html = h.render(session(role));
     assert.doesNotMatch(html, /Private admin meeting|meet.example|calendar.example/);
-    assert.match(html, /Calendar paused/);
+    assert.match(html, /No calendar connected/);
   }
   assert.equal(calls, 0);
 });
 test("authentication loading blocks calendar requests even with an old admin identity", async () => {
   let calls = 0;
-  const h = calendarHarness(async () => { calls++; return { data: { events: [event] } }; });
+  const h = calendarHarness(async () => { calls++; return { data: { events: [event] } }; }, { simulateCalendarOutsideQuarantine: true });
   assert.match(h.render({ ...session("admin"), isLoadingAuth: true }), /Loading/);
   h.commit();
   await tick();
