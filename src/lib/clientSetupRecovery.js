@@ -24,6 +24,17 @@ export async function readCompletedClientFoundation(client, user, configuration)
   return { configuration, profile, firstOpportunityScan: null, recovered: true };
 }
 
+// Explicit completion navigation must select the verified foundation, not the
+// user's previously active workspace. Failed reads leave selection unchanged.
+export async function openCompletedClientFoundation(client, user, configurationId, activate) {
+  if (!user?.id || !configurationId) throw new Error("Your saved setup could not be verified.");
+  const configuration = await client.entities.ClientConfiguration.get(configurationId);
+  const foundation = await readCompletedClientFoundation(client, user, configuration);
+  if (!foundation) throw new Error("Your saved setup is not complete.");
+  await activate(foundation.profile.id);
+  return foundation;
+}
+
 export async function findOwnedClientConfiguration(client, user, businessName) {
   if (!user?.id) throw new Error("You must be signed in to check your setup.");
   const name = String(businessName || "").trim().slice(0, 200);
