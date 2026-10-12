@@ -7,7 +7,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   findOwnedClientConfiguration, findCompletedClientFoundation,
-  readCompletedClientFoundation, verifyClientFoundation,
+  readCompletedClientFoundation, verifyClientFoundation, openCompletedClientFoundation,
 } from "../src/lib/clientSetupRecovery.js";
 
 const user = { id: "owner-a", role: "user" };
@@ -45,6 +45,24 @@ test("a new browser session recovers a persisted foundation from independent rea
   assert.equal(result.recovered, true);
   assert.equal(sdk.calls[0].query.owner_user_id, user.id);
 });
+test("completion handoff activates the verified saved Twin instead of the previous workspace", async () => {
+  let selected = "old-workspace";
+  await openCompletedClientFoundation(client(), user, configuration.id, (id) => { selected = id; });
+  assert.equal(selected, profile.id);
+});
+test("completion handoff preserves selection on foreign, broken, incomplete or unreadable records", async () => {
+  for (const sdk of [
+    client({ config: { ...configuration, owner_user_id: "other" } }),
+    client({ twin: { ...profile, client_configuration_id: "wrong" } }),
+    client({ config: { ...configuration, setup_status: "configuring" } }),
+    { entities: { ClientConfiguration: { get: async () => { throw new Error("offline"); } } } },
+  ]) {
+    let activations = 0;
+    await assert.rejects(openCompletedClientFoundation(sdk, user, configuration.id, () => { activations++; }));
+    assert.equal(activations, 0);
+  }
+});
+
 test("same-name preflight finds the existing configuration regardless of a new key", async () => {
   const sdk = client();
   const result = await findOwnedClientConfiguration(sdk, user, "  Certification Shop  ");
@@ -255,7 +273,7 @@ function wizardHarness(sdk, storage = { local: new Map(), session: new Map() }) 
       if (name === "@/api/base44Client") return { base44: sdk };
       if (name === "@/lib/clientSetupRecovery") return {
         findOwnedClientConfiguration, findCompletedClientFoundation,
-        readCompletedClientFoundation, verifyClientFoundation,
+        readCompletedClientFoundation, verifyClientFoundation, openCompletedClientFoundation,
       };
       if (name === "@/lib/clientFactory") return factory;
       if (name === "@tanstack/react-query") return { useQueryClient: () => ({ invalidateQueries() {} }) };
