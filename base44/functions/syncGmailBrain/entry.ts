@@ -35,7 +35,13 @@ function header(headers: any[], name: string) {
   return String((headers || []).find(h => norm(h?.name) === norm(name))?.value || '');
 }
 
+// Clone-only certification quarantine. Request fields cannot enable external services.
+const QUARANTINE_EXTERNAL_SERVICES = true;
+
 export default async function(req: Request): Promise<Response> {
+  if (QUARANTINE_EXTERNAL_SERVICES) {
+    return Response.json({ error: "External services are disabled in the certification sandbox.", code: "SANDBOX_EXTERNAL_SERVICE_BLOCKED" }, { status: 423 });
+  }
   try {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
