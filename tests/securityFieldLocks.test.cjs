@@ -47,11 +47,17 @@ function mockClient(actor = user, input = baseData()) {
   return { client, data, writes };
 }
 
-function load(file, client, cache = new Map()) {
+function load(file, client, cache = new Map(), simulateOutsideQuarantine = false) {
   const full = path.join(root, file);
   if (cache.has(full)) return cache.get(full);
   const module = { exports: {} }; cache.set(full, module.exports);
-  const source = fs.readFileSync(full, 'utf8');
+  let source = fs.readFileSync(full, 'utf8');
+  // Test-only in-memory variant; app files and hosted quarantine stay unchanged.
+  if (simulateOutsideQuarantine) {
+    assert.ok(['base44/functions/runMission/entry.ts', 'base44/functions/recordOutcome/entry.ts'].includes(file));
+    assert.match(source, /const QUARANTINE_EXTERNAL_SERVICES = true;/);
+    source = source.replace('const QUARANTINE_EXTERNAL_SERVICES = true;', 'const QUARANTINE_EXTERNAL_SERVICES = false;');
+  }
   const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
   const requireLocal = spec => spec.startsWith('npm:@base44/sdk') ? { createClientFromRequest: () => client } : load(path.relative(root, path.resolve(path.dirname(full), spec)), client, cache);
   const context = { module, exports: module.exports, require: requireLocal, Response, Request, console: { error() {} }, TextEncoder, btoa, Date, fetch: async () => { throw new Error('External network is forbidden in this test.'); } };
@@ -59,12 +65,27 @@ function load(file, client, cache = new Map()) {
   cache.set(full, module.exports); return module.exports;
 }
 
-async function invoke(name, body, actor = user, data = baseData()) {
+async function invoke(name, body, actor = user, data = baseData(), simulateOutsideQuarantine = false) {
   const state = mockClient(actor, data);
-  const handler = load('base44/functions/' + name + '/entry.ts', state.client).default;
+  const handler = load('base44/functions/' + name + '/entry.ts', state.client, new Map(), simulateOutsideQuarantine).default;
   const response = await handler({ json: async () => body });
   return { ...state, status: response.status, body: await response.json() };
 }
+
+// Explicit offline policy simulation, with mocked SDK and forbidden network.
+const invokePolicy = (name, body, actor = user, data = baseData()) => invoke(name, body, actor, data, true);
+
+test('Actual mission and outcome quarantine blocks SDK access and all writes', async () => {
+  for (const name of ['runMission', 'recordOutcome']) {
+    let accesses = 0;
+    const forbidden = new Proxy({}, { get() { accesses++; throw new Error('Quarantine must not access SDK'); } });
+    const handler = load('base44/functions/' + name + '/entry.ts', forbidden).default;
+    const response = await handler({ json: async () => ({ mission_id: 'm-a', quarantine: false }) });
+    assert.equal(response.status, 423);
+    assert.equal((await response.json()).code, 'SANDBOX_EXTERNAL_SERVICE_BLOCKED');
+    assert.equal(accesses, 0);
+  }
+});
 
 test('Every requested lock is native field rls.write; all numeric TrustProfile fields are protected', () => {
   const requested = {
@@ -114,7 +135,7 @@ test('Mission endpoint rejects unsupported status, other owner and forged task-o
 
 test('RunMission cannot bypass approval by using a default false approval flag', async () => {
   const data = baseData(); data.Mission[0].approval_required = false; data.Approval = [];
-  const r = await invoke('runMission', { mission_id: 'm-a' }, user, data);
+  const r = await invokePolicy('runMission', { mission_id: 'm-a' }, user, data);
   assert.equal(r.status, 403); assert.equal(r.writes.length, 0);
 });
 
@@ -182,7 +203,7 @@ test('Admins retain proof correction rights', async () => {
 });
 
 test('Client manual outcomes are saved only as owner-reported, unverified, with no trust change', async () => {
-  const r = await invoke('recordOutcome', { mission_id: 'm-a', revenue_attributed: 999999, outcome_notes: 'Client says so.' });
+  const r = await invokePolicy('recordOutcome', { mission_id: 'm-a', revenue_attributed: 999999, outcome_notes: 'Client says so.' });
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.equal(r.body.owner_reported, true);
   assert.equal(r.body.proof.owner_reported, true);
@@ -230,7 +251,7 @@ test('Approved task execution writes proof and mission progress through service 
 
 test('Admin outcome flow updates proof, mission figures and trust through service role', async () => {
   const data = baseData(); data.Mission[0].approval_required = false;
-  const r = await invoke('recordOutcome', { mission_id: 'm-a', revenue_attributed: 200, cost: 100 }, admin, data);
+  const r = await invokePolicy('recordOutcome', { mission_id: 'm-a', revenue_attributed: 200, cost: 100 }, admin, data);
   assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.data.Mission[0].attributed_revenue, 200);
   assert.ok(r.writes.some(w => w.name === 'TrustProfile')); assert.ok(r.writes.filter(w => ['TrustProfile', 'Mission', 'ProofEntry', 'AuditLog'].includes(w.name)).every(w => w.service));
 });
@@ -240,10 +261,10 @@ test('Client outcome completion derives figures from immutable executed-task pro
   const data = baseData();
   data.AITask = [owner('t-a', { mission_id: 'm-a', status: 'completed', proof_entry_id: 'p-a' })];
   Object.assign(data.ProofEntry[0], { task_id: 't-a', mission_id: 'm-a', source: 'real', outcome_idempotency_key: 'task_execution:t-a', revenue_attributed: 200, cost: 100, leads_created: 1 });
-  const r = await invoke('recordOutcome', { mission_id: 'm-a', revenue_attributed: 0, outcome_notes: 'Client note, not authoritative evidence.' }, user, data);
+  const r = await invokePolicy('recordOutcome', { mission_id: 'm-a', revenue_attributed: 0, outcome_notes: 'Client note, not authoritative evidence.' }, user, data);
   assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.proof.revenue_attributed, 200); assert.equal(r.body.proof.leads_created, 1);
   assert.match(r.body.proof.actual_outcome, /reconciled/); assert.equal(r.body.proof.correction_notes, 'Client note, not authoritative evidence.');
   assert.ok(r.writes.filter(w => ['TrustProfile', 'Mission', 'ProofEntry', 'AuditLog'].includes(w.name)).every(w => w.service));
-  const denied = await invoke('recordOutcome', { mission_id: 'm-a', revenue_attributed: 999999 }, user, data);
+  const denied = await invokePolicy('recordOutcome', { mission_id: 'm-a', revenue_attributed: 999999 }, user, data);
   assert.equal(denied.status, 403); assert.equal(denied.writes.length, 0);
 });
