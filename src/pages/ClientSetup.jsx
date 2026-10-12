@@ -15,7 +15,7 @@ export default function ClientSetup() {
   }, [user, navigate]);
   if (isSalesCloser(user)) return null;
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="radar-shell min-h-[100dvh] bg-background text-foreground">
       <StandaloneAppHeader pageLabel="Business Setup" />
       <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
         <div className="mb-8">
