@@ -28,6 +28,19 @@ function useVisibleViewport() {
 }
 
 // Presentation only. Each caller retains its queries, permissions and actions.
+/**
+ * @param {{
+ *   open: boolean,
+ *   onOpenChange: (open: boolean) => void,
+ *   trigger: React.ReactNode,
+ *   title: string,
+ *   description?: React.ReactNode,
+ *   children: React.ReactNode,
+ *   align?: "start" | "center" | "end",
+ *   desktopWidth?: number,
+ *   desktopDialog?: boolean
+ * }} props
+ */
 export default function ResponsiveHeaderPanel({
   open, onOpenChange, trigger, title, description, children,
   align = "end", desktopWidth = 320, desktopDialog = false,
@@ -36,6 +49,10 @@ export default function ResponsiveHeaderPanel({
   const viewport = useVisibleViewport();
   const triggerRef = useRef(null);
   const panelId = useId();
+  /** @type {React.CSSProperties & {"--bot-panel-width": string}} */
+  const dialogStyle = { "--bot-panel-width": compact ? "420px" : "512px" };
+  /** @type {React.CSSProperties & {"--bot-panel-width": string}} */
+  const popoverStyle = { "--bot-panel-width": desktopWidth + "px" };
   useEffect(() => {
     const closeOtherPanel = (event) => { if (event.detail !== panelId) onOpenChange(false); };
     window.addEventListener("bot-header-panel-open", closeOtherPanel);
@@ -62,7 +79,7 @@ export default function ResponsiveHeaderPanel({
           <Dialog.Overlay className="bot-header-backdrop" style={viewport}>
             <Dialog.Content
               className="bot-header-panel bot-header-dialog"
-              style={{ "--bot-panel-width": compact ? "420px" : "512px" }}
+              style={dialogStyle}
               onCloseAutoFocus={restoreFocus}
             >
               <div className="bot-header-panel-head">
@@ -88,7 +105,7 @@ export default function ResponsiveHeaderPanel({
       <Popover.Portal>
         <Popover.Content
           className="bot-header-panel bot-header-popover"
-          style={{ "--bot-panel-width": desktopWidth + "px" }}
+          style={popoverStyle}
           side="bottom" align={align} sideOffset={8} collisionPadding={12}
           onCloseAutoFocus={restoreFocus}
           aria-label={title}
