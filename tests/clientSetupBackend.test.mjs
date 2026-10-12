@@ -95,12 +95,18 @@ function createMock(db, actor) {
   return { auth: { me: async () => actor }, entities: entities(false), asServiceRole: { entities: entities(true) } };
 }
 
-function load(file, client, cache = new Map()) {
+function load(file, client, cache = new Map(), { simulateCalendarOutsideQuarantine = false } = {}) {
   const full = path.join(root, file);
   if (cache.has(full)) return cache.get(full);
   const module = { exports: {} };
   cache.set(full, module.exports);
-  const source = readFileSync(full, "utf8");
+  let source = readFileSync(full, "utf8");
+  // Offline VM only: preserve role-denial coverage beneath the clone quarantine.
+  // Never write this simulated variant to the app or contact a real connector.
+  if (simulateCalendarOutsideQuarantine && file === "base44/functions/getUpcomingFollowUpCalls/entry.ts") {
+    assert.match(source, /const QUARANTINE_EXTERNAL_SERVICES = true;/);
+    source = source.replace("const QUARANTINE_EXTERNAL_SERVICES = true;", "const QUARANTINE_EXTERNAL_SERVICES = false;");
+  }
   const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
   const requireLocal = (spec) => spec.startsWith("npm:@base44/sdk")
     ? { createClientFromRequest: () => client }
@@ -116,7 +122,7 @@ function load(file, client, cache = new Map()) {
 
 async function call(db, functionName, payload, actor = CLIENT) {
   const client = createMock(db, actor);
-  const handler = load("base44/functions/" + functionName + "/entry.ts", client).default;
+  const handler = load("base44/functions/" + functionName + "/entry.ts", client, new Map(), db.options).default;
   const response = await handler({ json: async () => payload });
   return { status: response.status, data: await response.json() };
 }
@@ -145,12 +151,24 @@ test("same business name for a different owner remains isolated", async () => {
   assert.equal(other.data.configuration.owner_user_id, OTHER.id);
 });
 
-test("shared admin calendar denies all non-admin roles before connector access", async () => {
+test("actual quarantine blocks every calendar caller before SDK or connector access", async () => {
+  for (const actor of [CLIENT, OTHER, CLOSER, { ...CLIENT, role: "admin" }, null]) {
+    let sdkAccesses = 0;
+    const forbiddenSdk = new Proxy({}, { get() { sdkAccesses++; throw new Error("SDK access forbidden in quarantine"); } });
+    const handler = load("base44/functions/getUpcomingFollowUpCalls/entry.ts", forbiddenSdk).default;
+    const response = await handler({ json: async () => ({ user: actor, quarantine: false }) });
+    assert.equal(response.status, 423);
+    assert.equal((await response.json()).code, "SANDBOX_EXTERNAL_SERVICE_BLOCKED");
+    assert.equal(sdkAccesses, 0);
+  }
+});
+
+test("offline non-quarantine simulation denies non-admin calendar access", async () => {
   for (const actor of [CLIENT, OTHER, CLOSER, { ...CLIENT, role: "business_owner" }]) {
-    const result = await call(store(), "getUpcomingFollowUpCalls", {}, actor);
+    const result = await call(store({ simulateCalendarOutsideQuarantine: true }), "getUpcomingFollowUpCalls", {}, actor);
     assert.equal(result.status, 403);
   }
-  const anonymous = await call(store(), "getUpcomingFollowUpCalls", {}, null);
+  const anonymous = await call(store({ simulateCalendarOutsideQuarantine: true }), "getUpcomingFollowUpCalls", {}, null);
   assert.equal(anonymous.status, 401);
 });
 
