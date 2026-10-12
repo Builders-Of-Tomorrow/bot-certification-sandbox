@@ -104,6 +104,7 @@ export default function HardeningCheck() {
   const [loading, setLoading] = useState(true);
   const [testData, setTestData] = useState(null);
   const [authResults, setAuthResults] = useState(null);
+  const [roleBoundaryResults, setRoleBoundaryResults] = useState(null);
   const [auditLogs, setAuditLogs] = useState(null);
   const [rlsResults, setRlsResults] = useState(null);
   const [dnsResults, setDnsResults] = useState(null);
@@ -128,6 +129,7 @@ export default function HardeningCheck() {
     setRunning(true);
     setSetupError(null);
     setAuthResults(null);
+    setRoleBoundaryResults(null);
     setAuditLogs(null);
     setRlsResults(null);
     setDnsResults(null);
@@ -169,6 +171,23 @@ export default function HardeningCheck() {
       account_label: "HARDENING-TEST-ATTEST",
     });
     setAuthResults(auth);
+
+    // Step 2B: Critical role boundaries — fake IDs, so no record can change.
+    if (isSalesCloser) {
+      const boundaries = {};
+      boundaries.decideApproval = await invoke("decideApproval", {
+        approval_id: "hardening-nonexistent-approval",
+        decision: "approved",
+      });
+      boundaries.executeTask = await invoke("executeTask", {
+        approval_id: "hardening-nonexistent-approval",
+      });
+      boundaries.saveClientConfiguration = await invoke("saveClientConfiguration", {
+        business_name: "HARDENING-NONEXISTENT",
+        enabled_modules: ["executive", "dashboard", "business_twin"],
+      });
+      setRoleBoundaryResults(boundaries);
+    }
 
     // Step 3: Audit lookup — find AuditLog entries created by the auth tests
     const auditRes = await invoke("setupHardeningTest", { action: "audit" });
@@ -377,6 +396,40 @@ export default function HardeningCheck() {
             <p className="text-xs text-muted-foreground">Waiting for results…</p>
           )}
         </Section>
+
+        {isSalesCloser && (
+          <Section title="GAP 1B — Critical Role Boundaries" tag="RUNTIME-REAL">
+            <p className="text-xs text-muted-foreground">
+              Calls approval, execution and client-configuration functions with
+              non-existent test IDs. Expected: every call is rejected with 403
+              before input lookup or any write occurs.
+            </p>
+            {roleBoundaryResults ? (
+              <>
+                <ResultRow
+                  label="decideApproval"
+                  tag="RUNTIME-REAL"
+                  status={roleBoundaryResults.decideApproval?.status}
+                  body={roleBoundaryResults.decideApproval?.body}
+                />
+                <ResultRow
+                  label="executeTask"
+                  tag="RUNTIME-REAL"
+                  status={roleBoundaryResults.executeTask?.status}
+                  body={roleBoundaryResults.executeTask?.body}
+                />
+                <ResultRow
+                  label="saveClientConfiguration"
+                  tag="RUNTIME-REAL"
+                  status={roleBoundaryResults.saveClientConfiguration?.status}
+                  body={roleBoundaryResults.saveClientConfiguration?.body}
+                />
+              </>
+            ) : (
+              <p className="text-xs text-muted-foreground">Waiting for results…</p>
+            )}
+          </Section>
+        )}
 
         {/* GAP 2: RLS Tests */}
         {isSalesCloser && (
