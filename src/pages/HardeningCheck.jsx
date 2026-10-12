@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Loader2, Play, Lock, AlertTriangle } from "lucide-react";
 
-const ALLOWED_USER_IDS = ["6abe721657f805708945d3ae"];
+const ALLOWED_USER_IDS = ["6acc34b3546d02940c189f28"];
 
 // Helper: invoke a backend function, catching Axios errors for non-2xx responses.
 async function invoke(name, payload) {
