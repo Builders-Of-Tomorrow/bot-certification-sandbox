@@ -101,7 +101,58 @@ function Section({ title, tag, children }) {
   );
 }
 
+function SalesAuthorizationCheck({ user }) {
+  const [busy, setBusy] = useState(false);
+  const [evidence, setEvidence] = useState(null);
+  const [error, setError] = useState("");
+  const permitted = user?.id === "6acd464d38629fc4c28f3085" && user?.role === "sales_closer" &&
+    window.location.hostname === "share--bot-certification-sandbox.base44.app";
+
+  const check = async () => {
+    if (!permitted || busy) return;
+    setBusy(true); setEvidence(null); setError("");
+    try {
+      const actor = await base44.auth.me();
+      if (actor.id !== "6acd464d38629fc4c28f3085" || actor.role !== "sales_closer") {
+        throw new Error("Sign in with the approved sales-closer account.");
+      }
+      const responses = [];
+      for (const handler of ["applyConversationOutcome", "notifyPipelineStageChange"]) {
+        const response = await invoke(handler, {});
+        responses.push({ handler, status: response.status, error: response.body?.error || null });
+      }
+      setEvidence({
+        result: responses.every((r) => r.status === 403 && r.error === "Forbidden") ? "PASS" : "FAIL",
+        check: "Live sales-closer authorization",
+        app_id: "6acba3f0176155e7cebeec91",
+        host: window.location.hostname, actor_id: actor.id, actor_role: actor.role,
+        checked_at: new Date().toISOString(), payload: {}, responses,
+      });
+    } catch (failure) {
+      setError(failure?.message || "Verification failed.");
+    } finally { setBusy(false); }
+  };
+
+  return (
+    <main className="min-h-screen bg-background p-4 text-foreground">
+      <div className="mx-auto max-w-3xl space-y-4">
+        <h1 className="font-heading text-xl text-gold">Sales-closer authorization verification</h1>
+        <p>Session role: {user?.role || "signed out"}. Account ID: {user?.id || "none"}.</p>
+        <p className="text-sm text-muted-foreground">This check sends empty payloads to two handlers. No business record IDs are supplied.</p>
+        {!permitted && <p>Sign in with the approved sales-closer account using the sandbox Testing link.</p>}
+        <Button disabled={!permitted || busy} onClick={check}>Check live sales-closer authorization</Button>
+        {error && <p role="alert">{error}</p>}
+        {evidence && <div className="rounded border border-border p-4">
+          <h2 className="font-semibold">Verification: {evidence.result}</h2>
+          <pre className="mt-3 overflow-x-auto text-xs">{JSON.stringify(evidence, null, 2)}</pre>
+        </div>}
+      </div>
+    </main>
+  );
+}
+
 export default function HardeningCheck() {
+  const authorizationOnly = new URLSearchParams(window.location.search).get("sales_auth_check") === "1";
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [testData, setTestData] = useState(null);
@@ -129,7 +180,7 @@ export default function HardeningCheck() {
   }, []);
 
   const runAll = useCallback(async () => {
-    if (!allowed || running) return;
+    if (authorizationOnly || !allowed || running) return;
     setRunning(true);
     setSetupError(null);
     setAuthResults(null);
@@ -277,15 +328,15 @@ export default function HardeningCheck() {
 
     setDnsResults(dns);
     setRunning(false);
-  }, [allowed, isSalesCloser, running]);
+  }, [authorizationOnly, allowed, isSalesCloser, running]);
 
   // Auto-run on load
   useEffect(() => {
-    if (allowed && !running && !ranRef.current) {
+    if (!authorizationOnly && allowed && !running && !ranRef.current) {
       ranRef.current = true;
       runAll();
     }
-  }, [allowed, running, runAll]);
+  }, [authorizationOnly, allowed, running, runAll]);
 
   if (loading) {
     return (
@@ -294,6 +345,8 @@ export default function HardeningCheck() {
       </div>
     );
   }
+
+  if (authorizationOnly) return <SalesAuthorizationCheck user={user} />;
 
   if (isClientOwnerTester) {
     if (new URLSearchParams(window.location.search).get("wizard_save_check") === "1") return <WizardSaveCheck user={user} />;
