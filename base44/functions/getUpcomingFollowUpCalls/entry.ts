@@ -1,6 +1,12 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 
+// Clone-only certification quarantine. Request fields cannot enable external services.
+const QUARANTINE_EXTERNAL_SERVICES = true;
+
 export default async function(req) {
+  if (QUARANTINE_EXTERNAL_SERVICES) {
+    return Response.json({ error: "External services are disabled in the certification sandbox.", code: "SANDBOX_EXTERNAL_SERVICE_BLOCKED" }, { status: 423 });
+  }
   try {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
