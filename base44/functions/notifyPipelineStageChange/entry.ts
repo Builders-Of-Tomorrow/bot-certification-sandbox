@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { assertRecordClientScope } from '../../shared/clientScope.js';
 
-// Human-readable labels for the Lead pipeline `status` field.
+// Human-readable labels for the Lead pipeline `status` field. 
 const STAGE_LABELS: Record<string, string> = {
   new_lead: 'New Lead',
   qualified: 'Qualified',
