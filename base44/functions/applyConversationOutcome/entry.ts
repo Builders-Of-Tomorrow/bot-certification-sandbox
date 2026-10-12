@@ -32,10 +32,11 @@ export default async function (req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
 
-    // Allow workflow/service context (no user) and admins; block non-admins.
-    let user: any = null;
-    try { user = await base44.auth.me(); } catch {}
-    if (user && user.role !== 'admin') {
+    // A missing user is not proof of a trusted workflow invocation.
+    // These clone workflows remain inactive; only authenticated admins may call them.
+    const user = await base44.auth.me().catch(() => null);
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (user.role !== 'admin') {
       return Response.json({ error: 'Forbidden' }, { status: 403 });
     }
 
