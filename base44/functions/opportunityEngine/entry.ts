@@ -15,7 +15,13 @@ function daysSince(value) {
   return Math.floor((Date.now() - d.getTime()) / 86400000);
 }
 
+// Clone-only certification quarantine. Request fields cannot enable external services.
+const QUARANTINE_EXTERNAL_SERVICES = true;
+
 export default async function(req) {
+  if (QUARANTINE_EXTERNAL_SERVICES) {
+    return Response.json({ error: "External services are disabled in the certification sandbox.", code: "SANDBOX_EXTERNAL_SERVICE_BLOCKED" }, { status: 423 });
+  }
   let base44 = null;
   let profile = null;
   try {
