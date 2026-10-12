@@ -1403,6 +1403,13 @@
   .cc-core-nebula { width: 240px; height: 240px; }
   .cc-core-center { transform: translateZ(24px); }
 
+}
+
+/* Keep the lightweight rendering path through phone rotation. A width-only
+   cutoff restored large composited effects when a phone turned sideways. */
+@media (max-width: 640px), (max-height: 500px) and (orientation: landscape) {
+  .cc-shell { perspective: none; }
+
   /* ── iPhone scroll stability: strip ALL decorative 3D/animation layers from mobile ── */
   .cc-dashboard-grid,
   .cc-core-stage {
