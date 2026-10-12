@@ -72,7 +72,7 @@ export default function BusinessTwin() {
     <div className="space-y-6">
       <PageHeader eyebrow="Business Twin" title={profile.business_name || "Business Twin"} subtitle="BOT's living model of your business. The longer BOT works with you, the smarter this becomes." >
         <StatusBadge tone={toneForStatus(profile.automation_level)}>{profile.automation_level.replace(/_/g, " ")}</StatusBadge>
-        {profile.is_sample && <StatusBadge tone="amber">sample</StatusBadge>}
+        {(profile.bot_test_fixture || profile.is_sample) && <StatusBadge tone="amber">sample</StatusBadge>}
       </PageHeader>
 
       <div className="grid gap-4 lg:grid-cols-2">
