@@ -20,6 +20,9 @@ export async function receiveRequest(req, records, now = Date.now()) {
   }
   const previous = await records.filter({ submission_id: data.submission_id }, '-created_date', 1);
   if (previous.length) return Response.json({ ok: true });
+  // Sequential burst protection; filter/create are not an atomic distributed quota.
+  const aggregate = await records.filter({}, '-created_date', 100);
+  if (aggregate.length >= 100 && aggregate.every(item => Date.parse(item.created_date) > now - 3600000)) return Response.json({ error: 'Please try again later.' }, { status: 429 });
   const recent = await records.filter({ email: data.email }, '-created_date', 5);
   if (recent.length >= 5 && recent.every(item => Date.parse(item.created_date) > now - 3600000)) {
     return Response.json({ error: 'Several requests have already been received. Please try again later.' }, { status: 429 });
