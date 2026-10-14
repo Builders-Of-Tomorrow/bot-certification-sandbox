@@ -9,6 +9,7 @@ import {
   getRequiredAccounts,
 } from './clientScope.js';
 import { AUTOMATION_MANIFEST } from './automationManifest.js';
+import { validateBaselineAdoption } from './templateBaselineMigration.js';
 
 // ---------------------------------------------------------------------------
 // Check definitions — the 7 launch-gate checks.
@@ -64,6 +65,9 @@ export function computeConfigFingerprint(config: any): string {
     template_id: String(config?.template_id || ''),
     template_version: String(config?.template_version || ''),
     template_content_hash: String(config?.template_content_hash || ''),
+    template_provenance_mode: String(config?.template_provenance_mode || ''),
+    baseline_migration_audit_id: String(config?.baseline_migration_audit_id || ''),
+    baseline_adopted_at: String(config?.baseline_adopted_at || ''),
     enabled_modules: Array.isArray(config?.enabled_modules)
       ? [...config.enabled_modules].sort()
       : [],
@@ -165,7 +169,20 @@ export async function runReadinessChecks(
     let reason = 'no_template';
     let fix_action = 'Recreate the client from an approved template using the Client Setup flow.';
 
-    if (config?.template_id && config?.template_content_hash) {
+    if (config?.template_provenance_mode === 'legacy_adoption' || config?.baseline_migration_audit_id) {
+      try {
+        await validateBaselineAdoption(base44, config, profile, template);
+        status = 'pass';
+        reason = 'audited_baseline_adoption';
+        evidence = `Existing workspace adopted approved template "${template.name}" v${config.template_version} on ${config.baseline_adopted_at}; audit ${config.baseline_migration_audit_id}. Original creation provenance is unknown.`;
+        fix_action = '';
+      } catch (_error) {
+        status = 'fail';
+        reason = 'invalid_baseline_adoption';
+        evidence = 'Baseline adoption is incomplete, changed, revoked, or not bound to this workspace.';
+        fix_action = 'Review the migration audit and approved baseline; rerun or resume the administrator migration.';
+      }
+    } else if (config?.template_id && config?.template_content_hash) {
       // Look up the registry entry by template_id + version + content_hash.
       const registryEntries = await base44.asServiceRole.entities.TemplateRegistry
         .filter({ template_id: config.template_id }, '-approved_at', 50)
