@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { assertOwner } from '../../shared/fieldSecurity.js';
+import { adoptLegacyTemplateBaseline } from '../../shared/templateBaselineMigration.js';
 
 // Authoritative module rules — mirrored from src/lib/clientFactory.js.
 // Keep in sync. Recovery/audit/approvals are BOT's permanent safety layer and
@@ -36,6 +37,9 @@ export default async function(req: Request): Promise<Response> {
     if (user.role === 'sales_closer') return Response.json({ error: 'Sales Closers cannot manage client configurations.' }, { status: 403 });
 
     const body = await req.json().catch(() => ({}));
+    if (body.intent === 'adopt_template_baseline') {
+      return Response.json(await adoptLegacyTemplateBaseline(base44, user, body));
+    }
     const configurationId = String(body.configuration_id || '').trim();
     const idempotencyKey = String(body.idempotency_key || '').trim().slice(0, 100);
     // Reject unknown module IDs explicitly — dropping them silently would
