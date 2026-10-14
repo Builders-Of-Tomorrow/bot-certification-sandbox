@@ -173,6 +173,43 @@
         }
       }
     },
+    "template_provenance_mode": {
+      "type": "string",
+      "enum": [
+        "",
+        "legacy_adoption"
+      ],
+      "title": "Explicit baseline adoption; does not assert original creation provenance",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "baseline_migration_audit_id": {
+      "type": "string",
+      "title": "Audit snapshot authorizing this baseline adoption",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "baseline_adopted_at": {
+      "type": "string",
+      "format": "date-time",
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
     "template_id": {
       "type": "string",
       "title": "Clean Client Template this config was built from",
