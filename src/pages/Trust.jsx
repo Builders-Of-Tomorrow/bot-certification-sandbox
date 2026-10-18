@@ -134,7 +134,7 @@ export default function Trust() {
                     );
                   })}
                 </div>
-                {levelError && <p role="alert" className="mt-2 text-xs text-red-300">{levelError}</p>
+                {levelError && <p role="alert" className="mt-2 text-xs text-red-300">{levelError}</p>}
               </div>
 
               <AutonomyRecommendationPanel profile={p} isAdmin={isAdmin} onUpdated={load} />
