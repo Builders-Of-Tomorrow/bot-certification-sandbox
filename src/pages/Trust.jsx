@@ -18,6 +18,8 @@ export default function Trust() {
   const [loading, setLoading] = useState(true);
   const [profiles, setProfiles] = useState([]);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [levelError, setLevelError] = useState("");
+  const [changingLevelId, setChangingLevelId] = useState(null);
 
   const load = async () => {
     try {
@@ -31,10 +33,31 @@ export default function Trust() {
   };
   useEffect(() => { load(); }, []);
 
+  // Frontend containment only: increases must use AutonomyRecommendationPanel
+  // and the guarded approveAutonomyUpgrade handler. Backend enforcement is still pending.
   const setLevel = async (p, level) => {
-    if (!isAdmin) return;
-    await base44.entities.TrustProfile.update(p.id, { autonomy_level: level });
-    load();
+    const currentRank = LEVELS.indexOf(p?.autonomy_level);
+    const requestedRank = LEVELS.indexOf(level);
+    if (!isAdmin || !p?.id || currentRank < 0 || requestedRank < 0 ||
+        requestedRank >= currentRank || changingLevelId) return;
+
+    setLevelError("");
+    setChangingLevelId(p.id);
+    try {
+      // Reject a stale-screen attempt if the level has already changed.
+      const fresh = await base44.entities.TrustProfile.get(p.id);
+      const liveRank = LEVELS.indexOf(fresh?.autonomy_level);
+      if (liveRank < 0 || requestedRank >= liveRank) {
+        setLevelError("Autonomy changed. Refresh the page before selecting a lower level.");
+        return;
+      }
+      await base44.entities.TrustProfile.update(p.id, { autonomy_level: level });
+      await load();
+    } catch (_error) {
+      setLevelError("Could not lower autonomy. Please retry after refreshing.");
+    } finally {
+      setChangingLevelId(null);
+    }
   };
 
   if (loading) return <div className="flex h-64 items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-gold" /></div>;
@@ -93,14 +116,25 @@ export default function Trust() {
               )}
               <div className="mt-4">
                 <p className="mb-1.5 text-[10px] uppercase tracking-wider text-muted-foreground">Autonomy level</p>
+                <p className="mb-2 text-[11px] text-muted-foreground">Manual decreases only. Increases require the approval process below.</p>
                 <div className="flex flex-wrap gap-1.5">
-                  {LEVELS.map(l => (
-                    <button key={l} disabled={!isAdmin} title={isAdmin ? undefined : "Only BOT admins may change autonomy."} onClick={() => setLevel(p, l)}
-                      className={`rounded-md border px-2.5 py-1.5 text-[11px] capitalize transition-colors ${p.autonomy_level === l ? "border-gold/40 bg-gold/15 text-gold" : "border-white/10 text-muted-foreground hover:text-foreground"}`}>
-                      {l.replace(/_/g, " ")}
-                    </button>
-                  ))}
+                  {LEVELS.map(l => {
+                    const currentRank = LEVELS.indexOf(p.autonomy_level);
+                    const canDecrease = isAdmin && currentRank >= 0 &&
+                      LEVELS.indexOf(l) < currentRank && !changingLevelId;
+                    return (
+                      <button key={l} disabled={!canDecrease}
+                        title={!isAdmin ? "Only BOT admins may change autonomy." :
+                          p.autonomy_level === l ? "Current autonomy level." :
+                          canDecrease ? "Lower autonomy level." : "Increasing autonomy requires evidence-based approval."}
+                        onClick={() => setLevel(p, l)}
+                        className={`rounded-md border px-2.5 py-1.5 text-[11px] capitalize transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${p.autonomy_level === l ? "border-gold/40 bg-gold/15 text-gold" : "border-white/10 text-muted-foreground hover:text-foreground"}`}>
+                        {l.replace(/_/g, " ")}
+                      </button>
+                    );
+                  })}
                 </div>
+                {levelError && <p role="alert" className="mt-2 text-xs text-red-300">{levelError}</p>
               </div>
 
               <AutonomyRecommendationPanel profile={p} isAdmin={isAdmin} onUpdated={load} />
