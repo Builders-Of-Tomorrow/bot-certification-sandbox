@@ -1,5 +1,63 @@
 # BOT certification progress record
 
+## Monday, November 2, 2026 at 11:31:20 p.m. EST — Approved start; read-only baseline recorded
+
+Josh approved starting the canonical Sandbox playbook. Execution stayed within read-only discovery and authorized progress-documentation updates. No application-code/settings/business-data/write-test/deploy/external-action approval was inferred.
+
+Canonical task list: [Sandbox playbook](../superpowers/plans/2026-11-02-sandbox-certification-playbook.md), updated in documentation commit f29414fdf819d5a023872a7c65c27d9a0d3f4fee. Detailed receipt: [Read-only baseline](Read_Only_Baseline_2026-11-02.md), commit 3d5d5658712c07bfc90b1ce5170268641f6e1941. Checkbox state remains in the playbook.
+
+### Identity, environment, versions and scope
+
+Target app 6acba3f0176155e7cebeec91 / Base44 connection Builder.of / workspace 6a831aade3f0ea887f8399fc / app owner 6a831aade3f0ea887f8399fd, builder.of.tomorrow@gmail.com. Workspace member-list independently returned the same user as active owner with access granted. Actual API principal and browser/preview actor were not independently attested. Current workspace name was not refreshed.
+
+GitHub Primary live identity CryptoFreek (179361725); Sandbox repo/main verified. Three source bodies (App, AuthContext, Layout) matched current Base44 reads exactly; this is scoped equality, not whole-tree or two-way sync. Base44 active feature branches returned empty. GitHub-connection GET can automatically repair a broken connection, so it was NOT called. GH1 remains BLOCKED pending passive mapping or explicitly scoped approval for that potentially mutating check.
+
+Carried saved-application baseline 075c084a863a03caa300e403d0c72c559223233a is prior build metadata, not a new attestation binding every source read or hosted handler. App metadata last_deployed_at=2026-10-12T19:51:39.291000. Latest returned existing checkpoint 6ad646021bc9e922841c4c25 captures cbf13f268d3762dbb77abdfd7ae6a92fadcdfa80, ready, never-deployed timestamp null. Restore/current-freshness verification NOT RUN; source checkpoint is not a full data backup.
+
+### Completed discovery and findings
+
+G1.1 discovery/limitations, G1.3 workflow metadata, G1.5 manifest comparison, G1.6 affected-material preservation classification and G1.7 existing checkpoint metadata recorded. G2.1 existing evidence contracts/log queries completed; G2.5 exact tool gap plus unsent support-request draft recorded; G2.8 explicitly retains BLOCKED. A checked discovery task is not a runtime PASS.
+
+- Three workflows currently inactive; accounting available; zero recorded runs; status=running query returned no entries. Scope is those returned workflows and that filter, not all provider queues or possible legacy automation.
+- Visible source inventory: 418 paths, 54 function entries, three workflow files. Source screening is not a complete semantic audit.
+- **INV-2026-11-02-01, source-proven:** generated manifest has 48 function IDs versus 54 actual entries. Missing approveAutonomyUpgrade, evaluateAutonomyEligibility, evaluateShadowDecision, importSalesV2Leads, runShadowExecution and upgradeProofVerification. saveSalesV2Lead, recordSalesV2Conversation and receiveWebsiteRequest are labelled touches_client_data:false despite reviewed write paths. Generated manifest was not edited; generator/registry/readiness impact still needs review.
+- Main shell → TopBar → NotificationsBell effect can create Notification records on mount (line 46). This newly traced startup write means opening the dashboard is not authorized as passive inspection.
+- HardeningCheck can auto-run setup/write-capable tests; ClientOwnerIsolationCheck and MissionStory reset also write. No such page was opened.
+- Six critical handlers and executeTask were source-traced. External quarantine is separate from internal writes; executeTask permits an internal lead path. Auth/ownership source checks are not live routing/authorization certification.
+- Deployed-function inventory GET was read-only but returned only truncated=true. Six preview log queries, one per scoped handler and limit=10/default seven-day window, each returned empty. No existing request-to-effective-Test/revision receipt recovered. Empty logs are not success or proof of no traffic.
+- G1.2/G1.4 remain unfinished for full transitive core route/helper coverage. Large truncated source outputs are explicitly excluded from full-review claims. No new scan, build, tests or business-data request was launched.
+
+### Saved code checklist
+
+- PASS — exact app/owner/workspace metadata observation; scoped three-file source equality; read-only inventory/preservation/checkpoint receipts saved.
+- FAIL — manifest completeness and client-data classification comparison (INV-2026-11-02-01); no fix implemented.
+- BLOCKED — full source/sync/version mapping where passive metadata is unavailable.
+- NOT RUN — remaining transitive route/helper review; app implementation, new build/tests/scan under this playbook.
+
+### Deployment checklist
+
+- PASS — existing checkpoint identity/capture metadata only.
+- BLOCKED — current saved-to-hosted frontend/function revision mapping, known sync effect and effective Test binding.
+- NOT RUN — deployment, publication, application-code merge, connection repair/relink, restore or new checkpoint/export.
+
+### Runtime checklist
+
+- PASS — limited activation metadata observation: three inactive workflows and empty running-filter response.
+- BLOCKED — effective Sandbox Test/service-role boundary and real-session role/owner proof.
+- NOT RUN — app pages, onboarding, fixture writes, action handlers, live write tests, Master business-data checks or external sends.
+
+### Approvals, pauses and next action
+
+Read-only execution/progress documentation: approved start this session, USED for the above and OPEN for remaining source/metadata work. Record writes are authorized. Exact application changes/settings/data/deletion/write tests/publishing/external actions are not approved; Test writes additionally require G2.
+
+Paused: GitHub connection-check repair behavior — not a passive operation — passive attestation or exact scoped approval unblocks it. App pages/hosted tests/writes — G2 unresolved plus explicit task approval required. Deployed-code comparison — aggregate response truncation — a documented bounded retrieval/attestation is needed. Support draft — not sent — Josh's explicit send instruction required. Master release/migration/purchases remain outside scope.
+
+No application source, settings or business records were intentionally changed; only repo documentation was written. Source-read APIs can start development sandbox infrastructure; no builder AI edit, purchase or deployment requested. Credit deltas not exposed.
+
+Next action (one): **G1.2 — complete source-only startup/helper tracing for the selected core routes; keep app pages closed.**
+Missing history/tools: effective preview actor and server-resolved routing/access receipt unavailable; full deployed-handler listing truncated; original F04 A–H findings still not recovered. Existing historical results below are preserved, not rerun or upgraded.
+
+
 ## 2026-11-02, 10:31:20 p.m. Toronto — Ordered Sandbox playbook created
 
 Josh requested a complete play-by-play to-do list, added GitHub explicitly, and instructed us to proceed with creating it. The single working task list is [Sandbox certification playbook](../superpowers/plans/2026-11-02-sandbox-certification-playbook.md), initially saved in documentation commit 38370ca1ca94948858f99b1c34e5e243a432a1eb. This ledger retains evidence and history; it does not duplicate the playbook's checkbox state.
