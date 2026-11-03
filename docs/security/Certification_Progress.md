@@ -1,5 +1,23 @@
 # BOT certification progress record
 
+## 2026-11-02, 10:31:20 p.m. Toronto — Ordered Sandbox playbook created
+
+Josh requested a complete play-by-play to-do list, added GitHub explicitly, and instructed us to proceed with creating it. The single working task list is [Sandbox certification playbook](../superpowers/plans/2026-11-02-sandbox-certification-playbook.md), initially saved in documentation commit 38370ca1ca94948858f99b1c34e5e243a432a1eb. This ledger retains evidence and history; it does not duplicate the playbook's checkbox state.
+
+Goal: establish Sandbox isolation, verify owner onboarding and existing core sales/approval/proof/audit flows, then prepare a scoped release candidate. Master application changes/publishing, migration, purchases and external actions are separate decisions. Core-scope sign-off is not whole-app certification. New ideas go to the parked list unless Josh explicitly changes scope.
+
+Read-only continuity evidence from this conversation: Sandbox 6acba3f0176155e7cebeec91 visible through two Base44 connections; repo access verified through GitHub Primary/CryptoFreek; Base44 saved build state ready at application baseline 075c084a863a03caa300e403d0c72c559223233a. GitHub default main/file search version observed; effective account/workspace, two-way sync and deployed runtime mappings remain unverified. This documentation commit is not a new application-code certification baseline.
+
+The playbook includes the GitHub branch/checkpoint/diff/review/sync/rollback sequence, identity and containment inventory, isolation evidence gate with blocked-work alternatives, security/defect prioritization, setup wizard/recovery, role-scoped sales/approval/proof/audit checks, hosted candidate sign-off, per-task receipts and an explicit stop boundary before Master rollout. Base44's current documentation says main/branches share Test data; a branch is not database isolation. Generated manifest write labels are not runtime safety proof.
+
+Saved code checklist: PASS planning document validation (59 unique numbered task IDs; 67 total checkbox items including status fields), source/progress review and two plan reviews including a fresh builder check; application implementation/build/new tests NOT RUN.
+Deployment checklist: BLOCKED existing provenance/isolation gates; no deployment, publication, settings change or app-code merge performed. Documentation saved in GitHub only; Base44 runtime not re-certified.
+Runtime checklist: BLOCKED effective Test/credential/role/quarantine proof; new live checks/write tests NOT RUN. Historical results preserved below, not reset or upgraded.
+Approvals: playbook and progress documentation USED; read-only inspection OPEN; code/settings/data/write tests/publishing/external actions require exact scoped approval; Test writes additionally require isolation proof.
+Paused: runtime/onboarding/action writes pending G2 and bounded task approval; unrelated migration/domain/marketing work parked.
+Next action (one): G1.1 — confirm Sandbox actor/workspace and actual GitHub connection/branch mapping using read-only metadata.
+Missing: no new owner-side handoff; effective routing/handler attestations and original F04 A–H specification not recovered. No tests, scans, workflow activation or protected Master business-data request ran while making this plan.
+
 ## 2026-10-17 — Step 1: Test/Production isolation verification
 
 **Decision: BLOCKED. Client-onboarding tests and production release are not cleared.**
