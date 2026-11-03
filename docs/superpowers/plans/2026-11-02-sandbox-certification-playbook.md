@@ -35,10 +35,29 @@ This request authorizes the playbook and progress documentation. Read-only inspe
 **Canonical task list:** this file in the Sandbox repository. Update checkbox/state here.  
 **Evidence ledger:** `docs/security/Certification_Progress.md`; retain historical receipts there and link new task receipts. Do not maintain a second competing checklist.  
 **Master continuation pointer:** newest relevant entry in `docs/BOT-release-review-2026-10-16.md` links back here.  
-**Current task:** **G1.1 — confirm the Sandbox actor/workspace and actual GitHub-to-Base44 branch mapping through read-only metadata.**  
+**Current task:** **G1.2 — complete source-only startup/helper tracing for the selected core routes; keep app pages closed.**  
 **Current stop:** No onboarding, fixture writes, action handlers or live write tests until G2 passes.
 
 A downloaded/chat copy is a dated view. The GitHub file is the working list.
+
+### Execution receipt — Monday, November 2, 2026 at 11:31:20 p.m. EST
+
+Josh approved starting this playbook. Read-only execution and progress documentation proceeded; no application-change/write-test/deploy/external-action approval was inferred.
+
+Evidence: [read-only baseline](../../security/Read_Only_Baseline_2026-11-02.md), documentation commit 3d5d5658712c07bfc90b1ce5170268641f6e1941; [ledger](../../security/Certification_Progress.md).
+
+- G1.1 discovery completed: exact owner/workspace/app metadata and GitHub profile/main verified. Effective preview actor, complete source revision and actual sync configuration remain unverified. The GitHub connection GET can auto-repair and was not called; GH1 stays BLOCKED.
+- G1.2/G1.4 remain open: broad source screening and key handler traces are recorded, with unfinished transitive dependencies. Main shell → TopBar → NotificationsBell can bulk-create records on mount. Hardening page can auto-run write-capable tests. Do not open either.
+- G1.3 metadata review completed: all three workflows inactive, zero recorded runs; status=running query returned no entries. This is not a universal in-flight/provider-queue guarantee.
+- G1.5 comparison completed with FAIL finding INV-2026-11-02-01: 54 actual entry files versus 48 manifest IDs; six omitted handlers and three reviewed write-capable handlers labelled touches_client_data:false. No generated file edited.
+- G1.6 preservation classification completed for affected materials: KEEP source/history/checkpoints; REVIEW manifest and startup/test paths; TEMPLATE CANDIDATE for context-reviewed safe patterns; no deletion proposed.
+- G1.7 existing checkpoint metadata recorded. Latest returned checkpoint 6ad646021bc9e922841c4c25 captures cbf13f268d3762dbb77abdfd7ae6a92fadcdfa80; restore NOT RUN and current-code freshness unverified. No new checkpoint/export created.
+- G2.1 completed at the tool boundary: deployed-code listing was truncated; six preview log queries returned empty. G2.5 gap and an unsent bounded support-request draft recorded. G2.8 records the gate as BLOCKED, not PASS. No new probe or fixture.
+
+Checked discovery/documentation tasks mean their specified review/limitation was recorded, not that their underlying runtime gate passed. G1.2/G1.4 are still unfinished. G2 remains BLOCKED. Application code, settings, business records and deployment were not intentionally changed; only repository progress documentation was written. Source-read APIs may start development sandbox infrastructure.
+
+Next action (one): G1.2 — complete remaining core startup/helper tracing through source reads only.
+
 
 ### Session rules
 
@@ -111,13 +130,13 @@ Documentation saves may change repository HEAD. Preserve the application-code ba
 **Why first:** a ready build does not identify the database or prove which hosted handlers are running.
 
 - [x] **G1.0:** Recover current repo instructions, existing ledger and historical results. Done for this planning session.
-- [ ] **G1.1:** Read-only: confirm connected actor, workspace ID/ownership, Sandbox app ID, GitHub connection, branch and current application-code revision. Record any field the tools do not expose.
+- [x] **G1.1:** Read-only: confirm connected actor, workspace ID/ownership, Sandbox app ID, GitHub connection, branch and current application-code revision. Record any field the tools do not expose.
 - [ ] **G1.2:** Inventory actual write-capable routes and startup effects from source before opening pages. Do not open `HardeningCheck` or trigger `MissionStory` reset as inspection tools; the ledger identifies automatic/setup/reset effects.
-- [ ] **G1.3:** Review current workflow activation and existing in-flight metadata once. Do not toggle workflows, invoke handlers or reconnect services. If anything is active, record it and present an exact containment proposal before changing it.
+- [x] **G1.3:** Review current workflow activation and existing in-flight metadata once. Do not toggle workflows, invoke handlers or reconnect services. If anything is active, record it and present an exact containment proposal before changing it.
 - [ ] **G1.4:** Trace external-action guards and internal writes separately. Classify writes to leads, configuration, tasks, mission progress, proof, audit and integrations.
-- [ ] **G1.5:** Reconcile the generated automation manifest with handlers that actually write. In particular, its `touches_client_data:false` labels cannot establish safety for write-capable Sales V2/intake paths. Do not hand-edit the generated manifest.
-- [ ] **G1.6:** Classify affected source/history as KEEP, TEMPLATE CANDIDATE, ARCHIVE, REVIEW or PROPOSED DELETION with rationale. Uncertain items stay KEEP/REVIEW.
-- [ ] **G1.7:** Record which existing source checkpoint/export is restorable. Request any new export only with exact destination, contents and access scope. A source copy is not a backup of users, records, files or secrets.
+- [x] **G1.5:** Reconcile the generated automation manifest with handlers that actually write. In particular, its `touches_client_data:false` labels cannot establish safety for write-capable Sales V2/intake paths. Do not hand-edit the generated manifest.
+- [x] **G1.6:** Classify affected source/history as KEEP, TEMPLATE CANDIDATE, ARCHIVE, REVIEW or PROPOSED DELETION with rationale. Uncertain items stay KEEP/REVIEW.
+- [x] **G1.7:** Record which existing source checkpoint/export is restorable. Request any new export only with exact destination, contents and access scope. A source copy is not a backup of users, records, files or secrets.
 
 **Inspect first:** `AGENTS.md`, `README.md`, `src/lib/app-params.js`, `src/api/base44Client.js`, `src/lib/testDb.js`, `base44/shared/automationManifest.js`, deployed metadata and existing workflow records.
 
@@ -127,14 +146,14 @@ Documentation saves may change repository HEAD. Preserve the application-code ba
 
 **Current state: BLOCKED.** The first route is existing metadata, not a new live test.
 
-- [ ] **G2.1:** Inspect available contracts/log/deployment metadata for an existing authenticated preview read. Establish the inspection operation itself is read-only before calling it.
+- [x] **G2.1:** Inspect available contracts/log/deployment metadata for an existing authenticated preview read. Establish the inspection operation itself is read-only before calling it.
 - [ ] **G2.2:** Correlate a redacted existing request ID with resolved Sandbox app ID, effective Test database/environment and deployed revision. Distinguish requested URL/header values from server-resolved bindings.
 - [ ] **G2.3:** Map user-scoped and privileged/service-role paths separately for the six ledger handlers: `saveClientConfiguration`, `getUpcomingFollowUpCalls`, `saveSalesV2Lead`, `recordSalesV2Conversation`, `importSalesV2Leads`, `receiveWebsiteRequest`. A quarantined return before database access is not database-routing proof.
 - [ ] **G2.4:** Establish an access boundary excluding Sandbox Production and Master. Prefer platform-resolved logical database bindings/access attestations; do not invent physical database IDs when the platform does not expose them.
-- [ ] **G2.5:** If an adequate existing receipt is unavailable, record the exact tool/evidence gap once. Prepare either a support request draft or a bounded read-only diagnostic design. Sending the request or installing diagnostics needs scoped approval.
+- [x] **G2.5:** If an adequate existing receipt is unavailable, record the exact tool/evidence gap once. Prepare either a support request draft or a bounded read-only diagnostic design. Sending the request or installing diagnostics needs scoped approval.
 - [ ] **G2.6:** For any new probe, first prove the exact operation/deployed version is read-only, specify request/response fields, expected environment and no external effects, then obtain approval for that probe. Do not create a fixture as a shortcut around missing isolation.
 - [ ] **G2.7:** If a future diagnostic marker write is proposed, independently establish its Test binding first; identify exactly one synthetic marker, its owner, approved reads, cleanup and rollback. A marker does not certify every handler.
-- [ ] **G2.8:** Record accepted evidence and its limitations. If no sufficient evidence is available, leave this gate BLOCKED and continue only independent source-only tasks.
+- [x] **G2.8:** Record accepted evidence and its limitations. If no sufficient evidence is available, leave this gate BLOCKED and continue only independent source-only tasks.
 
 **PASS criteria:** effective Sandbox Test routing and relevant credential scope are established for the planned operations at a known revision; no path in that scoped test can access a protected production target. Names, badges, entity counts, an admin session or the Test header alone are insufficient.
 
@@ -240,7 +259,7 @@ Do not demand a new human approval for each read-only line. Do not infer approva
 
 ## 13. First next action and handoff
 
-**Start at G1.1.** Inspect the Sandbox's actor/workspace and GitHub connection/branch mapping through available read-only metadata. State what is known and missing. Do not launch the wizard, a test suite, a preview with startup actions, a new scan or an action handler for this step.
+**Resume at G1.2.** Finish source-only startup/helper tracing for the selected core routes. G1.1's read-only discovery is complete with explicit sync/actor/version limitations; GH1 remains BLOCKED. Keep the wizard, main shell, hardening page and all other app pages closed. Do not launch tests, scans or action handlers. See the November 2 execution receipt below and the evidence ledger.
 
 **Read-only inspection completion criterion:** an account/workspace/app/repo/branch/version map, or an exact documented tool limitation. The first outcome is not a database-isolation PASS; the second does not justify inventing a live test.
 
