@@ -1,0 +1,116 @@
+{
+  "name": "CertificationCheck",
+  "type": "object",
+  "properties": {
+    "checklist": {
+      "type": "string",
+      "enum": [
+        "test_1",
+        "test_2",
+        "isolation"
+      ],
+      "title": "Checklist"
+    },
+    "check_name": {
+      "type": "string",
+      "title": "Check name"
+    },
+    "criteria": {
+      "type": "string",
+      "title": "Completion criteria"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "PASS",
+        "FAIL",
+        "BLOCKED",
+        "NOT_RUN"
+      ],
+      "default": "NOT_RUN",
+      "title": "Status"
+    },
+    "environment": {
+      "type": "string",
+      "title": "Environment (Test, Production, Scratch)"
+    },
+    "app_version": {
+      "type": "string",
+      "title": "Deployed version or commit"
+    },
+    "approval_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Approval date"
+    },
+    "approval_scope": {
+      "type": "string",
+      "title": "What was approved"
+    },
+    "source_link": {
+      "type": "string",
+      "title": "Source link to evidence"
+    },
+    "evidence_note": {
+      "type": "string",
+      "title": "Evidence summary"
+    },
+    "next_action": {
+      "type": "string",
+      "title": "Next action"
+    },
+    "history": {
+      "type": "array",
+      "title": "History of updates",
+      "default": [],
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "source_link": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "checklist",
+    "check_name",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
