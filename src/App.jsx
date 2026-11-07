@@ -41,6 +41,7 @@ import SalesV2 from "@/pages/SalesV2";
 import WebsiteRequests from "@/pages/WebsiteRequests";
 import Employees from "@/pages/Employees";
 import HardeningCheck from "@/pages/HardeningCheck";
+import CertificationTracker from "@/pages/CertificationTracker";
 
 const PUBLIC_PATHS = new Set(["/login", "/register", "/forgot-password", "/reset-password", "/oauth/consent", "/about", "/contact", "/results"]);
 
@@ -115,6 +116,7 @@ const AuthenticatedApp = () => {
         <Route path="/connect" element={<Connect />} />
         <Route path="/client-launch" element={<ClientLaunch />} />
         <Route path="/employees" element={<Employees />} />
+        <Route path="/certification" element={<CertificationTracker />} />
       </Route>
       <Route path="/setup" element={<ClientSetup />} />
       <Route path="/sales" element={<SalesWorkspace />} />
