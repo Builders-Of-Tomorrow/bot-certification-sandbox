@@ -1,3 +1,5 @@
 # BOT OS end-to-end test
 
-Created at 2026-12-07T02:38:36.748Z to exercise the full governance flow: webhook -> ingest -> ProposedChange -> AI review -> approval -> merge -> deploy.
+Temporary marker for the BOT OS governance-flow test: webhook -> ingest -> ProposedChange -> AI review -> approval -> merge -> deploy.
+
+Remove this generated marker after the test, or use one stable marker filename for recurring tests rather than keeping timestamped files.
