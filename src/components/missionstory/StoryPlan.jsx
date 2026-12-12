@@ -5,6 +5,20 @@ import { Bot, Target, DollarSign, AlertTriangle, User } from "lucide-react";
 
 // Step 2: BOT's Plan
 // Shows the Mission in plain language, with ShadowAction preview if available.
+// Strips HTML tags until the string stops changing. A single pass can create
+// new markup (<scr<script>ipt> collapses to <script), which CodeQL reports as
+// js/incomplete-multi-character-sanitization. The result renders as JSX text,
+// so React escapes it regardless.
+const stripTags = (value) => {
+  let out = String(value ?? "");
+  let prev;
+  do {
+    prev = out;
+    out = out.replace(/<[^>]*>/g, "");
+  } while (out !== prev);
+  return out;
+};
+
 export default function StoryPlan({ mission, shadowActions }) {
   if (!mission) return null;
 
@@ -75,7 +89,7 @@ export default function StoryPlan({ mission, shadowActions }) {
                   <p className="whitespace-pre-wrap text-xs text-muted-foreground">{String(shadow.proposed_payload.body).slice(0, 500)}</p>
                 )}
                 {shadow.proposed_payload.body_html && (
-                  <p className="whitespace-pre-wrap text-xs text-muted-foreground">{String(shadow.proposed_payload.body_html).replace(/<[^>]*>/g, '').slice(0, 500)}</p>
+                  <p className="whitespace-pre-wrap text-xs text-muted-foreground">{stripTags(shadow.proposed_payload.body_html).slice(0, 500)}</p>
                 )}
                 {!shadow.proposed_payload.subject && !shadow.proposed_payload.body && !shadow.proposed_payload.body_html && (
                   <pre className="overflow-x-auto text-xs text-muted-foreground bot-scrollbar">{JSON.stringify(shadow.proposed_payload, null, 2)}</pre>
