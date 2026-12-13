@@ -56,7 +56,7 @@ VITE_BASE44_APP_BASE_URL=https://your-app.base44.app
 
 `VITE_BASE44_APP_ID` identifies the Base44 app.
 
-`VITE_BASE44_APP_BASE_URL` tells the Base44 Vite plugin where to send local `/api` requests. Point it at your deployed Base44 app URL when you want the local frontend to use the hosted backend.
+`VITE_BASE44_APP_BASE_URL` tells the Base44 Vite plugin where to send local `/api` requests. Point it at your deployed Base44 app URL when you want the local frontend to use the hosted Base44 backend.
 
 When you use `base44 dev`, the command injects the local Base44 values for you, so `.env.local` is mainly needed for frontend-only workflows.
 
@@ -67,6 +67,10 @@ After pushing your changes to git, open the Base44 dashboard and publish the app
 ```bash
 base44 dashboard open
 ```
+
+## BOT OS Governance-Flow Test Markers
+
+The end-to-end governance-flow test may create a temporary marker file. Remove generated markers after the test, or reuse a stable marker filename for recurring runs; do not retain timestamped marker files as permanent project content. Keep these tests isolated from production publishing unless the test explicitly intends to publish.
 
 ## Docs & Support
 
