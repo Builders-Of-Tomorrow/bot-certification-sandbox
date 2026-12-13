@@ -283,6 +283,18 @@
       },
       "type": "string"
     },
+    "public_display": {
+      "default": false,
+      "rls": {
+        "write": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      },
+      "title": "Admin opt-in: show this entry on the public proof wall",
+      "type": "boolean"
+    },
     "revenue_attributed": {
       "rls": {
         "write": {

@@ -31,6 +31,7 @@ export default function Proof() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [verifying, setVerifying] = useState("");
+  const [publishing, setPublishing] = useState("");
 
   const load = async () => {
     try {
@@ -54,6 +55,16 @@ export default function Proof() {
     } catch (err) {
       setError(err?.response?.data?.error || err?.message || "Could not update verification.");
     } finally { setVerifying(""); }
+  };
+
+  const togglePublic = async (entry) => {
+    setPublishing(entry.id); setError("");
+    try {
+      await base44.entities.ProofEntry.update(entry.id, { public_display: !entry.public_display });
+      await load();
+    } catch (err) {
+      setError(err?.message || "Could not update public wall visibility.");
+    } finally { setPublishing(""); }
   };
 
   const doRollback = async (e) => {
@@ -158,6 +169,7 @@ export default function Proof() {
                   {entry.agent && <StatusBadge tone="violet">{entry.agent}</StatusBadge>}
                   {rolledBack && <StatusBadge tone="red">rolled back</StatusBadge>}
                   {entry.disputed && vTier !== "rejected" && <StatusBadge tone="amber">disputed</StatusBadge>}
+                  {entry.public_display && <StatusBadge tone="green">on public wall</StatusBadge>}
                 </div>
                 {entry.business_reason && <p className="mt-1 text-xs text-muted-foreground">{entry.business_reason}</p>}
                 <div className="mt-2 flex flex-wrap gap-2 text-xs">
@@ -204,6 +216,11 @@ export default function Proof() {
                     )}
                     {!isAdmin && entry.owner_reported && vTier === "unverified" && (
                       <p className="text-[11px] text-amber-200">Awaiting admin or system verification</p>
+                    )}
+                    {isAdmin && (
+                      <Button variant="ghost" size="sm" disabled={publishing === entry.id} onClick={() => togglePublic(entry)}>
+                        {entry.public_display ? "Remove from public wall" : "Publish to public wall"}
+                      </Button>
                     )}
                   </div>
                 )}
