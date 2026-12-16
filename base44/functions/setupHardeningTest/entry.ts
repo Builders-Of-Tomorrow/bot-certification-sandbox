@@ -7,6 +7,14 @@ import { computeTemplateContentHash } from '../../shared/clientScope.js';
 // by a fake user). Also supports action='audit' to return recent AuditLog
 // entries for the test tools. Idempotent — safe to call multiple times.
 // Will be deleted after hardening verification.
+//
+// AUTHORIZATION
+// - action='audit' reads AuditLog, which is admin-only by RLS, so it is
+//   admin-only here too. The designated test account may create harness
+//   fixtures, but it must never become a non-admin window into audit entries
+//   belonging to other users.
+// - action='setup' is open to admins and the designated test account, because
+//   the page's sales_closer RLS checks need fixture rows to read.
 
 const SALES_CLOSER_ID = '6acc34b3546d02940c189f28';
 const OTHER_USER_ID = 'other-hardening-test-user';
@@ -17,16 +25,20 @@ export default async function(req: Request): Promise<Response> {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-    const isAuthorizedTester = user.role === 'admin' || user.id === SALES_CLOSER_ID;
-    if (!isAuthorizedTester) {
-      return Response.json({ error: 'Forbidden' }, { status: 403 });
-    }
+    const isAdmin = user.role === 'admin';
+    // The designated test account may create harness fixtures, but nothing more.
+    const isDesignatedTester = user.id === SALES_CLOSER_ID;
 
     const body = await req.json().catch(() => ({}));
     const action = String(body.action || 'setup').trim();
 
     // --- Audit lookup: return recent AuditLog entries for the test tools ---
+    // Admin-only: AuditLog RLS restricts reads to admins, and this endpoint must
+    // not become a non-admin window into other users' audit entries.
     if (action === 'audit') {
+      if (!isAdmin) {
+        return Response.json({ error: 'Forbidden — audit entries are admin-only' }, { status: 403 });
+      }
       const logs = await base44.asServiceRole.entities.AuditLog
         .list('-created_date', 50)
         .catch(() => []);
@@ -47,6 +59,11 @@ export default async function(req: Request): Promise<Response> {
     }
 
     // --- Setup: create test data if it doesn't exist ---
+    // Fixture creation only — never a read of anyone else's records.
+    if (!isAdmin && !isDesignatedTester) {
+      return Response.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
     // 1. Test ClientTemplate (approved)
     let testTemplate = await base44.asServiceRole.entities.ClientTemplate
       .filter({ name: 'HARDENING-TEST-TEMPLATE' }, '-created_date', 5)

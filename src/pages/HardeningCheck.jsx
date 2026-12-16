@@ -435,6 +435,12 @@ export default function HardeningCheck() {
             404 on saveExternalAccountVerification (assertWorkspaceOwnership fails first —
             sales_closer owns no workspace, so the role check is never reached).
           </p>
+          {user?.role !== "admin" && (
+            <p className="text-xs text-muted-foreground">
+              AuditLog entries are admin-only, so the audit references are hidden for this
+              role. The checks still run with your real session and report normally.
+            </p>
+          )}
           {authResults ? (
             <>
               <ResultRow
