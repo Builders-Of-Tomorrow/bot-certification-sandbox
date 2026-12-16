@@ -6,10 +6,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Save, X } from "lucide-react";
 
+// Pre-launch stages only. "Live" is not selectable here — it is set by
+// activateClientLaunch once the launch gate passes.
 const STAGES = [
   { value: "sale_won", label: "Sale Won" },
   { value: "client_launch", label: "Client Launch" },
-  { value: "live", label: "Live" },
   { value: "weekly_improvement", label: "Weekly Improvement" },
 ];
 
@@ -77,16 +78,25 @@ export default function ClientLaunchForm({ initial, onSave, onCancel, saving }) 
           </div>
           <div>
             <Label>Launch Stage</Label>
-            <Select value={form.stage} onValueChange={(v) => setForm((f) => ({ ...f, stage: v }))}>
-              <SelectTrigger className="mt-1.5">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {STAGES.map((s) => (
-                  <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            {form.stage === "live" ? (
+              <p className="mt-1.5 rounded-md border border-gold/30 bg-gold/5 px-3 py-2 text-sm text-gold">
+                Live &mdash; set by the launch gate. It can&apos;t be changed here.
+              </p>
+            ) : (
+              <Select value={form.stage} onValueChange={(v) => setForm((f) => ({ ...f, stage: v }))}>
+                <SelectTrigger className="mt-1.5">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {STAGES.map((s) => (
+                    <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              Marking a client Live happens through the Launch Gate, after its checks pass.
+            </p>
           </div>
         </div>
       </div>

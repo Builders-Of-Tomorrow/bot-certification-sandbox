@@ -57,8 +57,8 @@ export default function ProofWall() {
           </h1>
           <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
             Every outcome below was recorded by BOT while running a mission for a real
-            small business. No vanity metrics &mdash; just attributed revenue, hours
-            saved, and what actually happened.
+            small business. No vanity metrics &mdash; just attributed revenue and hours
+            saved, published without client or customer details.
           </p>
         </header>
 
@@ -107,11 +107,11 @@ export default function ProofWall() {
             </div>
 
             <ul className="space-y-3">
-              {entries.map((e) => {
+              {entries.map((e, index) => {
                 const revenue = formatCurrency(e.revenueAttributed);
                 const hours = formatHours(e.hoursSaved);
                 return (
-                  <li key={e.id} className="bot-card p-5">
+                  <li key={`${e.createdMonth || "entry"}-${index}`} className="bot-card p-5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center rounded-full border border-gold/30 bg-gold/10 px-2.5 py-0.5 text-[11px] font-medium text-gold">
                         {e.outcomeType}
@@ -127,9 +127,9 @@ export default function ProofWall() {
                         </span>
                       )}
                     </div>
-                    {e.description && (
-                      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                        {e.description}
+                    {e.createdMonth && (
+                      <p className="mt-3 text-xs uppercase tracking-wider text-muted-foreground">
+                        {e.createdMonth}
                       </p>
                     )}
                   </li>

@@ -89,6 +89,26 @@ async function seedTemplateLaunchTasks(base44, businessProfileId, launch, ownerU
   );
 }
 
+// Explicit allowlist of fields a caller may write through this endpoint. Any
+// other field in the request body is ignored, so a caller cannot mass-assign
+// privileged state (stage, owner_user_id, last_updated_by, ids, timestamps).
+// agreed_price is handled separately because it is validated as a number.
+const EDITABLE_FIELDS = [
+  'client_name',
+  'business_name',
+  'package_name',
+  'first_outcome',
+  'target_launch_date',
+  'blocker',
+  'blocker_owner',
+  'blocker_next_action',
+];
+
+// Pre-launch stages an owner may move between. 'live' is deliberately absent:
+// it is set only by activateClientLaunch, after the launch gate passes, the
+// configuration fingerprint matches, and live revalidation succeeds.
+const OWNER_SETTABLE_STAGES = ['sale_won', 'client_launch', 'weekly_improvement'];
+
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
@@ -96,7 +116,7 @@ export default async function(req) {
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
     if (user.role === 'sales_closer') return Response.json({ error: 'Sales Closers cannot manage client launches.' }, { status: 403 });
 
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     const { business_profile_id, ...fields } = body;
 
     if (!business_profile_id) {
@@ -127,13 +147,47 @@ export default async function(req) {
       10
     );
 
-    const payload = {
-      ...fields,
-      agreed_price: fields.agreed_price === "" ? null : fields.agreed_price,
+    // Launch stage is not a general editable field: this endpoint can only move a
+    // launch between pre-launch stages. 'live' is reachable exclusively through
+    // activateClientLaunch, which requires a passing launch gate.
+    const requestedStage = fields.stage === undefined || fields.stage === null
+      ? ''
+      : String(fields.stage).trim();
+    // Echoing the record's current stage is a no-op and is always allowed, so an
+    // edit form that round-trips an already-live launch keeps working. Changing
+    // the stage TO 'live' is refused: that transition belongs to activateClientLaunch.
+    const currentStage = existing && existing.length > 0 ? String(existing[0].stage || '') : '';
+    const stageChange = requestedStage && requestedStage !== currentStage ? requestedStage : '';
+    if (stageChange && !OWNER_SETTABLE_STAGES.includes(stageChange)) {
+      return Response.json({
+        error: stageChange === 'live'
+          ? "Launch stage 'live' is set only by activateClientLaunch after the launch gate passes."
+          : `Launch stage must be one of: ${OWNER_SETTABLE_STAGES.join(', ')}.`,
+      }, { status: 403 });
+    }
+
+    // Build the payload from the allowlist only — never from the raw body.
+    const payload: any = {
       business_profile_id,
       owner_user_id: profile.created_by_id || user.id,
       last_updated_by: user.full_name || user.email || 'Unknown',
     };
+    for (const key of EDITABLE_FIELDS) {
+      if (fields[key] !== undefined) payload[key] = fields[key];
+    }
+    if (fields.agreed_price !== undefined) {
+      const rawPrice = fields.agreed_price;
+      if (rawPrice === '' || rawPrice === null) {
+        payload.agreed_price = null;
+      } else {
+        const price = Number(rawPrice);
+        if (!Number.isFinite(price)) {
+          return Response.json({ error: 'agreed_price must be a number' }, { status: 400 });
+        }
+        payload.agreed_price = price;
+      }
+    }
+    if (stageChange) payload.stage = stageChange;
 
     if (existing && existing.length >= 1) {
       // Update the oldest record; delete any race-created duplicates.
@@ -145,8 +199,12 @@ export default async function(req) {
       return Response.json(updated);
     }
 
-    // No existing record — create one.
-    const created = await base44.asServiceRole.entities.ClientLaunch.create(payload);
+    // No existing record — create one. stage is required by the schema and is
+    // never caller-supplied as 'live', so a new launch starts pre-launch.
+    const created = await base44.asServiceRole.entities.ClientLaunch.create({
+      ...payload,
+      stage: payload.stage || 'sale_won',
+    });
 
     // Race safeguard: a concurrent first-save may have also created a record.
     // Re-check and dedup if so, keeping the oldest and applying this payload to it.

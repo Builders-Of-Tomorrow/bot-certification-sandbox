@@ -297,33 +297,45 @@ export default function HardeningCheck() {
     const dns = {};
     const domain = "example-test-domain.com";
 
-    // Get the token for the right bpId + domain
+    // Issue a token, then issue a second one for the same workspace + domain.
+    // Tokens are random, so the two must differ — nothing public predicts them.
     const tokenRes = await invoke("testDnsVerification", {
       business_profile_id: td.business_profile_id,
       domain,
       mock_txt_records: [],
     });
     const token = tokenRes.body?.token || "";
+    const secondTokenRes = await invoke("testDnsVerification", {
+      business_profile_id: td.business_profile_id,
+      domain,
+      mock_txt_records: [],
+    });
+    const secondToken = secondTokenRes.body?.token || "";
+    const tokensDiffer = Boolean(token && secondToken && token !== secondToken);
+    dns.nonDeterministic = {
+      status: tokensDiffer ? "verified" : "pending",
+      body: {
+        first_token: token,
+        second_token: secondToken,
+        distinct: tokensDiffer,
+        valid_format: Boolean(tokenRes.body?.token_is_valid_format),
+      },
+    };
 
-    // Test 1: matching token → expect "verified"
+    // Test 1: exact TXT match → expect "verified"
     dns.matchingToken = await invoke("testDnsVerification", {
       business_profile_id: td.business_profile_id,
       domain,
+      token,
       mock_txt_records: [token],
     });
 
-    // Test 2: wrong business_profile_id → expect "pending"
-    dns.wrongBp = await invoke("testDnsVerification", {
-      business_profile_id: "6ab0642e0e389e6697242ad3",
-      domain,
-      mock_txt_records: [token],
-    });
-
-    // Test 3: wrong domain → expect "pending"
-    dns.wrongDomain = await invoke("testDnsVerification", {
+    // Test 2: TXT record that only contains the token → expect "pending"
+    dns.substringRecord = await invoke("testDnsVerification", {
       business_profile_id: td.business_profile_id,
-      domain: "wrong-domain.com",
-      mock_txt_records: [token],
+      domain,
+      token,
+      mock_txt_records: [`prefix-${token}-suffix`],
     });
 
     setDnsResults(dns);
@@ -557,28 +569,29 @@ export default function HardeningCheck() {
         <Section title="GAP 3 — DNS Token Matching" tag="RUNTIME-MOCKED">
           <p className="text-xs text-muted-foreground">
             Tests the shared token generation + matching logic with mocked DNS TXT
-            responses (no live DNS lookup). Expected: matching token → "verified";
-            wrong bpId or wrong domain → "pending".
+            responses (no live DNS lookup). Expected: tokens are random and cannot be
+            derived from the workspace or domain; an exact TXT match → "verified";
+            a record that only contains the token → "pending".
           </p>
           {dnsResults ? (
             <>
               <ResultRow
-                label="Matching token (right bpId + domain)"
+                label="Tokens are random (two issues for same bp + domain differ)"
+                tag="RUNTIME-MOCKED"
+                status={dnsResults.nonDeterministic?.status}
+                body={dnsResults.nonDeterministic?.body}
+              />
+              <ResultRow
+                label="Exact token match"
                 tag="RUNTIME-MOCKED"
                 status={dnsResults.matchingToken?.status}
                 body={dnsResults.matchingToken?.body}
               />
               <ResultRow
-                label="Wrong business_profile_id (same token)"
+                label="Record only containing the token (substring) is rejected"
                 tag="RUNTIME-MOCKED"
-                status={dnsResults.wrongBp?.status}
-                body={dnsResults.wrongBp?.body}
-              />
-              <ResultRow
-                label="Wrong domain (same token)"
-                tag="RUNTIME-MOCKED"
-                status={dnsResults.wrongDomain?.status}
-                body={dnsResults.wrongDomain?.body}
+                status={dnsResults.substringRecord?.status}
+                body={dnsResults.substringRecord?.body}
               />
             </>
           ) : (

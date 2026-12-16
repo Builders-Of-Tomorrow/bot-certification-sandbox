@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { assertWorkspaceOwnership } from '../../shared/clientIsolation.ts';
-import { generateDnsToken, matchDnsToken } from '../../shared/dnsVerification.js';
+import { generateDnsToken, isValidDnsToken, matchDnsToken } from '../../shared/dnsVerification.js';
 
 // Save or update an ExternalAccountVerification record for a client workspace.
 // Three verification paths:
@@ -85,9 +85,19 @@ export default async function(req: Request): Promise<Response> {
       return Response.json({ error: `oauth verification requires evidence (token or link).` }, { status: 400 });
     }
 
-    // domain_dns: system issues a unique verification token per client + domain,
-    // then performs a live DNS TXT lookup for that token. If the lookup fails or
-    // the token is not found, the record stays "pending" instead of "verified".
+    // Upsert target: the existing verification record for this client + account
+    // type. Resolved before the DNS step because a domain_dns check must reuse
+    // the token that was already issued and persisted for this workspace.
+    const existing = await base44.asServiceRole.entities.ExternalAccountVerification
+      .filter({ business_profile_id: businessProfileId, account_type: accountType }, '-verified_at', 10)
+      .catch(() => []);
+
+    // domain_dns: the system issues a cryptographically random verification token,
+    // persists it on the record, then performs a live DNS TXT lookup for that exact
+    // token. The token is never derived from the workspace id or domain, so knowing
+    // them does not let anyone predict it. The first call issues the token (record
+    // stays "pending"); the client publishes it, then re-runs this call and the
+    // stored token is reused for the check. rotate_token forces a fresh token.
     let dnsLookupError = '';
     let dnsVerificationToken = '';
     if (method === 'domain_dns') {
@@ -95,11 +105,14 @@ export default async function(req: Request): Promise<Response> {
       if (!domain) {
         return Response.json({ error: 'domain_dns verification requires a domain field.' }, { status: 400 });
       }
-      // System issues a unique verification token per client + domain.
-      // The client cannot supply this token — it is deterministic from
-      // business_profile_id + domain, so a public TXT record from another
-      // domain (e.g. google.com) can never match.
-      dnsVerificationToken = generateDnsToken(businessProfileId, domain);
+      const priorRecord = existing && existing.length > 0 ? existing[0] : null;
+      const priorToken = priorRecord && priorRecord.method === 'domain_dns'
+        ? String(priorRecord.evidence || '').trim()
+        : '';
+      const rotate = body.rotate_token === true;
+      dnsVerificationToken = !rotate && isValidDnsToken(priorToken)
+        ? priorToken
+        : generateDnsToken();
       evidence = dnsVerificationToken; // store the system-issued token, not client input
       try {
         const dnsUrl = `https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=TXT`;
@@ -110,7 +123,7 @@ export default async function(req: Request): Promise<Response> {
           .map((a: any) => String(a.data || '').replace(/^"|"$/g, ''));
         const found = matchDnsToken(txtRecords, dnsVerificationToken);
         if (!found) {
-          dnsLookupError = `DNS lookup for ${domain} did not find a TXT record containing the system-issued token. Records found: ${txtRecords.length || 'none'}`;
+          dnsLookupError = `DNS lookup for ${domain} did not find a TXT record exactly matching the system-issued token. Records found: ${txtRecords.length || 'none'}`;
         }
       } catch (dnsErr: any) {
         dnsLookupError = `DNS lookup failed for ${domain}: ${dnsErr?.message || 'unknown error'}`;
@@ -123,11 +136,8 @@ export default async function(req: Request): Promise<Response> {
       ? 'attested'
       : (method === 'domain_dns' && dnsLookupError) ? 'pending' : 'verified';
 
-    // Upsert: find existing record for this client + account_type, update or create.
-    const existing = await base44.asServiceRole.entities.ExternalAccountVerification
-      .filter({ business_profile_id: businessProfileId, account_type: accountType }, '-verified_at', 10)
-      .catch(() => []);
-
+    // Upsert: `existing` was resolved above, before the domain_dns token step,
+    // so a previously issued token can be reused for this check.
     const payload: any = {
       business_profile_id: businessProfileId,
       owner_user_id: profile.created_by_id || user.id,
